@@ -7,3 +7,5 @@ dist-artifact
 artifact/
 dist-cloudflare
 .wrangler/
+test-results/
+playwright-report/

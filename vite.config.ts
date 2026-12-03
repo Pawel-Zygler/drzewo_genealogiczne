@@ -1,4 +1,6 @@
+/// <reference types="vitest" />
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
@@ -15,6 +17,10 @@ export default defineConfig(({ mode }) => {
       port: 8006,
       // `npm run dev:cloudflare`: the app on Vite, the API on `wrangler dev` (port 8787).
       proxy: cloudflare ? { '/api': 'http://localhost:8787' } : undefined,
+    },
+    // Unit and integration tests; the Playwright tests in e2e/ run with `npm run test:e2e`.
+    test: {
+      exclude: [...configDefaults.exclude, 'e2e/**'],
     },
     build: artifact
       ? {

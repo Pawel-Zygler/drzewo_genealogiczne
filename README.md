@@ -61,3 +61,19 @@ npm run build:artifact   # tworzy artifact/drzewo.html
 ```
 
 W tym trybie dane są w bazie artefaktu (`people/{id}`, `photos/{id}`, `history/*`). Edytować mogą osoby, którym udostępniono artefakt z uprawnieniem do edycji (każdy musi mieć konto Claude). Strona sama nie wypełnia pustej bazy: dane startowe wgrywa Claude.
+
+## Testy
+
+```
+npm test            # testy jednostkowe i integracyjne (Vitest), ok. 1 s
+npm run test:e2e    # testy end-to-end widoku „Wokół osoby” (Playwright), komputer i telefon
+npm run test:all    # wszystko po kolei
+```
+
+Piramida testów:
+
+- **Jednostkowe** (`src/data/*.test.ts`): operacje na drzewie (`treeOps`) dla każdego rodzaju krewnego i typowych sytuacji rodzinnych (drugie małżeństwo, przyrodnie rodzeństwo, samotny rodzic, adopcja, trzy pokolenia), odmowy niemożliwych połączeń, pokrewieństwo (`kinship`).
+- **Integracyjne** (`src/data/localStore.test.ts`): te same operacje zapisywane przez magazyn lokalny, także po „odświeżeniu”.
+- **End-to-end** (`e2e/`): prawdziwa przeglądarka klika w widoku 4: zdjęcia (dodanie, zmiana, usunięcie), edycja i zapis profilu, dodanie osoby, dodanie i odłączenie krewnego każdego rodzaju, usunięcie osoby, nawigacja i wyszukiwarka. Każdy test startuje z własnym, małym drzewem w pamięci przeglądarki.
+
+Przy pierwszym uruchomieniu poza chmurą może być potrzebne `npx playwright install chromium`. Testy uruchamiają się też automatycznie na GitHubie przy każdym pull requeście (`.github/workflows/test.yml`).
