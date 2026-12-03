@@ -87,6 +87,11 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
 
       <div className="ff-body">
         {nodes === null && !error && <div className="tree-loading">Wczytywanie drzewa…</div>}
+        {nodes?.length === 0 && (
+          <p className="ff-alone">
+            Drzewo jest puste.{!store.readOnly && ' Kliknij „Dodaj osobę”, aby zacząć.'}
+          </p>
+        )}
         {person && fam && (
           <>
             <div className={`ff-stage from-${move}`} ref={stageRef} key={person.id}>
