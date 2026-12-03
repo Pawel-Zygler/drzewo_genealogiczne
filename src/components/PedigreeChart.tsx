@@ -69,7 +69,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           ))}
         </span>
       </span>
-      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>+ Dodaj osobę</button>}
+      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
       <StoreBadge store={store} />
     </>
   );
@@ -168,7 +168,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
         </div>
       ))}
       <svg width={width} height={height} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-        <path d={lines.join(' ')} fill="none" stroke="#8b7f6a" strokeWidth="1.6" />
+        <path d={lines.join(' ')} fill="none" stroke="var(--thread)" strokeWidth="2" strokeDasharray="7 6" strokeLinecap="round" />
       </svg>
       {[...rows.keys()].map(renderBox)}
       {rootInfo}

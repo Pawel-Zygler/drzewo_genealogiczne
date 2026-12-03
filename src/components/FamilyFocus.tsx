@@ -4,6 +4,7 @@ import type { Person, RelKind } from '../data/treeOps';
 import { lifeSpan, useTree } from '../data/useTree';
 import { familyOf, kinPath, kinWord, viewerId } from '../data/kinship';
 import PersonPanel from './PersonPanel';
+import { avatarUrl } from './PersonNode';
 import StoreBadge from './StoreBadge';
 
 // Version 4: one person at a time, with their closest family sewn around them.
@@ -47,7 +48,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const stitches = useStitches(stageRef, `${activeId}|${nodes?.length}|${Object.keys(photos).length}`);
 
-  const photo = (p: Person) => photos[p.id] || initialsPortrait(p);
+  const photo = (p: Person) => photos[p.id] || avatarUrl(p);
   const name = (p: Person) => (p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label);
 
   // With more than one spouse, children are grouped by their other parent.
@@ -207,14 +208,6 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
       )}
     </div>
   );
-}
-
-/** Initials on a quiet linen disc, in place of a missing photo. */
-function initialsPortrait(p: Person): string {
-  const words = p.label.replace(/\(.*?\)/g, ' ').split(/\s+/).filter(w => /\p{Lu}/u.test(w[0] || ''));
-  const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || p.label || '?').slice(0, 1)).toUpperCase();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#dfe3d7"/><text x="40" y="43" dominant-baseline="middle" text-anchor="middle" font-family="Alegreya, Georgia, serif" font-size="32" font-weight="700" fill="#1e2940">${initials.replace(/[<>&"]/g, '')}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 /** Find a person by name: type, then pick from the list or press Enter. */

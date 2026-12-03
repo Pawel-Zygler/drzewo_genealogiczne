@@ -549,9 +549,9 @@ body {
   .alt-zoom { margin-left: 0; }
 }
 
-/* ---------- Version 4: "Wokół osoby" (one person, family sewn around them) ---------- */
+/* ---------- Linen palette (from "Wokół osoby") and version 4 ---------- */
 
-.v4 {
+.app-container {
   --linen: #edefe8;
   --paper: #fafbf7;
   --ink: #1e2940;
@@ -565,8 +565,8 @@ body {
   background: var(--linen);
 }
 
-/* The header takes the linen look while this version is on. */
-.v4 .header {
+/* The linen header is shared by every version. */
+.app-container .header {
   background: var(--linen);
   color: var(--ink);
   box-shadow: none;
@@ -574,14 +574,14 @@ body {
   padding-top: 0.9rem;
   padding-bottom: 0.9rem;
 }
-.v4 .header h1 { font-family: var(--serif); font-weight: 700; font-size: 1.85rem; letter-spacing: -0.01em; }
-.v4 .header p { color: var(--muted); opacity: 1; font-weight: 400; font-size: 1rem; }
-.v4 .version-switch { background: var(--paper); border-color: var(--rule); }
-.v4 .version-switch button { color: var(--muted); font-size: 14px; }
-.v4 .version-switch button:hover { color: var(--ink); }
-.v4 .version-switch button b { background: var(--linen); color: var(--ink); }
-.v4 .version-switch button.on { background: var(--ink); color: var(--paper); }
-.v4 .version-switch button.on b { background: var(--paper); color: var(--ink); }
+.app-container .header h1 { font-family: var(--serif); font-weight: 700; font-size: 1.85rem; letter-spacing: -0.01em; }
+.app-container .header p { color: var(--muted); opacity: 1; font-weight: 400; font-size: 1rem; }
+.app-container .version-switch { background: var(--paper); border-color: var(--rule); }
+.app-container .version-switch button { color: var(--muted); font-size: 14px; }
+.app-container .version-switch button:hover { color: var(--ink); }
+.app-container .version-switch button b { background: var(--linen); color: var(--ink); }
+.app-container .version-switch button.on { background: var(--ink); color: var(--paper); }
+.app-container .version-switch button.on b { background: var(--paper); color: var(--ink); }
 
 .ff .ff-toolbar {
   background: var(--linen);
@@ -898,5 +898,121 @@ body {
   .ff-row { gap: 12px; }
   .ff-children .ff-row { gap: 10px; }
   .ff-aside { padding: 20px 16px 28px; }
-  .v4 .header h1 { font-size: 1.45rem; }
+  .app-container .header h1 { font-size: 1.45rem; }
+}
+
+/* ---------- The linen palette applied to every version ---------- */
+
+.app-container .alt-view { background: var(--linen); }
+.app-container .alt-toolbar {
+  background: var(--linen);
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+  padding: 10px 24px;
+  color: var(--ink);
+}
+.app-container .alt-field { font-weight: 500; }
+.app-container .alt-field select,
+.app-container .alt-toolbar button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.app-container .alt-field select { font-weight: 400; }
+.app-container .alt-toolbar button:hover { border-color: var(--ink); }
+.app-container .alt-toolbar button:focus-visible,
+.app-container .alt-field select:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.app-container .alt-toolbar .alt-seg button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 500; }
+.app-container .alt-toolbar .alt-add { background: var(--paper); border-color: var(--ink); color: var(--ink); font-weight: 500; }
+.app-container .alt-toolbar .alt-add:hover { background: var(--ink); color: var(--paper); }
+.app-container .store-badge { font-size: 14px; background: transparent; }
+.app-container .store-badge.local { color: #8a5a12; }
+.app-container .tree-loading { color: var(--muted); }
+.app-container .tree-empty h2 { font-family: var(--serif); color: var(--ink); }
+.app-container .tree-empty { color: var(--muted); }
+.app-container .tree-empty button { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 500; }
+
+/* Klasyczny */
+.app-container .classic .alt-scroll { background: var(--linen); }
+.app-container .tree-node:hover > div > div:first-child { box-shadow: 0 0 0 3px rgba(30, 41, 64, 0.25) !important; }
+
+/* Tablica: the same family chart, now on linen with the red thread */
+.app-container .chalk .alt-scroll { background: var(--linen); background-image: none; }
+.app-container .chalk-title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; fill: var(--ink); }
+.app-container .chalk-node { color: var(--ink); font-family: var(--sans); }
+.app-container .chalk-avatar { border: 3px solid var(--paper); background: var(--paper); box-shadow: 0 0 0 1px var(--rule); }
+.app-container .chalk-node.partner .chalk-avatar { border-color: var(--paper); }
+.app-container .chalk-node:hover .chalk-avatar { box-shadow: 0 0 0 3px rgba(30, 41, 64, 0.25); }
+.app-container .chalk-node.selected .chalk-avatar { border-color: var(--thread); box-shadow: 0 0 0 4px rgba(168, 35, 46, 0.25); }
+.app-container .chalk-node.deceased .chalk-avatar img { filter: grayscale(1); opacity: 1; }
+.app-container .chalk-node strong { font-family: var(--serif); font-size: 15px; font-weight: 700; background: var(--linen); padding: 0 3px; }
+.app-container .chalk-node small { font-size: 12px; color: var(--ink); background: var(--linen); padding: 0 3px; }
+.app-container .chalk-node small.role { color: var(--muted); }
+.app-container .chalk-node:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+
+/* Rodowód */
+.app-container .pedigree .alt-scroll { background: var(--linen); background-image: none; }
+.app-container .ped-title h2 { font-family: var(--serif); font-style: italic; font-weight: 700; color: var(--ink); }
+.app-container .ped-title h2 span { font-family: var(--serif); font-style: normal; font-weight: 500; color: var(--muted); }
+.app-container .ped-gen {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+  border-bottom-color: var(--rule);
+}
+.app-container .ped-box { --accent: var(--ink); background: var(--paper); border-color: var(--rule); border-radius: 6px; box-shadow: none; font-family: var(--sans); }
+.app-container .ped-box:hover { box-shadow: 0 0 0 3px rgba(30, 41, 64, 0.2); }
+.app-container .ped-box.selected { outline: 2px dashed var(--thread); outline-offset: 3px; }
+.app-container .ped-head { font-family: var(--serif); font-size: 15px; font-weight: 700; }
+.app-container .ped-head img { border-color: var(--paper); }
+.app-container .ped-body { color: var(--ink); font-size: 13px; }
+.app-container .ped-k { color: var(--muted); }
+.app-container .ped-blank { color: var(--rule); }
+.app-container .ped-note { color: var(--muted); font-family: var(--serif); }
+.app-container .ped-box.empty { background: transparent; border: 1.5px dashed var(--rule); color: var(--muted); }
+.app-container .ped-box.empty .ped-no { color: var(--muted); }
+.app-container .ped-empty-hint { color: var(--ink); }
+.app-container .ped-rel { border-top-color: var(--rule); }
+.app-container .ped-rel .ped-k { text-transform: none; letter-spacing: 0; font-size: 13px; font-family: var(--serif); font-style: italic; }
+.app-container .ped-rel button { font-family: var(--sans); font-size: 13px; background: var(--paper); border-color: var(--rule); color: var(--ink); }
+.app-container .ped-rel button:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Person panel (all versions) */
+.app-container .person-panel { background: var(--paper); color: var(--ink); border-left-color: var(--rule); box-shadow: -10px 0 30px -12px rgba(30, 41, 64, 0.3); font-family: var(--sans); font-size: 15px; }
+.app-container .person-panel h2 { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; }
+.app-container .person-panel h3 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.app-container .person-panel button { font-family: var(--sans); font-size: 14px; color: var(--ink); background: var(--paper); border-color: var(--rule); }
+.app-container .person-panel button:hover:not(:disabled) { background: var(--linen); }
+.app-container .person-panel button.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.app-container .person-panel button.primary:hover:not(:disabled) { background: #2c3a58; }
+.app-container .person-panel button.danger { background: var(--thread); border-color: var(--thread); color: var(--paper); }
+.app-container .person-panel .panel-close { border: none; background: none; }
+.app-container .person-panel .panel-avatar { border-color: var(--rule); }
+.app-container .person-panel .link-btn { color: var(--ink); border: none; background: none; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.app-container .person-panel .danger-text { color: var(--thread); }
+.app-container .person-panel .muted { color: var(--muted); }
+.app-container .person-panel .notes { background: var(--linen); }
+.app-container .person-panel .seg button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.app-container .panel-form label { color: var(--muted); font-weight: 500; }
+.app-container .panel-form input:not([type=checkbox]),
+.app-container .panel-form select,
+.app-container .panel-form textarea { font-family: var(--sans); color: var(--ink); background: var(--paper); border-color: var(--rule); }
+.app-container .panel-form input:focus,
+.app-container .panel-form select:focus,
+.app-container .panel-form textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.app-container .panel-danger { border-top-color: var(--rule); }
+
+@media (max-width: 640px) {
+  .app-container .alt-toolbar { padding: 8px 16px; font-size: 14px; }
+}
+
+@media (max-width: 760px) {
+  .app-container .classic .alt-field { flex-wrap: wrap; }
+  .app-container .classic .alt-seg { flex-wrap: wrap; gap: 6px; }
+  .app-container .classic .alt-toolbar .alt-seg button { border-radius: 6px; margin-left: 0; }
 }

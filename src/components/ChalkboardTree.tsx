@@ -39,7 +39,7 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
           ))}
         </select>
       </label>
-      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>+ Dodaj osobę</button>}
+      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
       <StoreBadge store={store} />
     </>
   );
@@ -67,16 +67,16 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
     <ZoomCanvas width={layout.width} height={layout.height} fitKey={`${activeRoot}-${nodes ? 1 : 0}`} focusX={layout.nodes[0]?.x} minFitPhone={0.62} className="chalk" toolbar={toolbar} overlay={overlay}>
       <svg width={layout.width} height={layout.height} className="chalk-lines">
         {/* Plain strokes: an SVG filter over the whole (very large) drawing made phones, Safari especially, slow or drop the lines. */}
-        <g fill="none" stroke="rgba(244,241,232,0.8)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke="var(--thread)" strokeWidth="2" strokeDasharray="7 6" strokeLinecap="round" strokeLinejoin="round">
           {layout.lines.map((d, i) => <path key={i} d={d} />)}
         </g>
         {layout.hearts.map((h, i) => (
-          <path key={i} d={HEART} transform={`translate(${h.x} ${h.y - 7})`} fill="#f4a6c6" />
+          <path key={i} d={HEART} transform={`translate(${h.x} ${h.y - 7})`} fill="var(--thread)" />
         ))}
         {layout.titles.map((t, i) => (
           <g key={i}>
             <text x={t.x} y={t.y} textAnchor="middle" className="chalk-title">{t.text}</text>
-            <path d={`M ${t.x - 60} ${t.y + 10} q 30 6 60 0 t 60 0`} fill="none" stroke="#f6d365" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+            <path d={`M ${t.x - 60} ${t.y + 10} q 30 6 60 0 t 60 0`} fill="none" stroke="var(--thread)" strokeWidth="2" strokeDasharray="7 6" strokeLinecap="round" />
           </g>
         ))}
       </svg>
@@ -97,7 +97,7 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
             <span className="chalk-avatar" style={{ width: A, height: A }}>
               <img src={photos[p.id] || avatarUrl(p)} alt="" />
             </span>
-            <strong>{p.label}</strong>
+            <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
             {span && <small>{span}</small>}
             {p.role && <small className="role">{p.role}</small>}
           </button>
