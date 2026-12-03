@@ -1,9 +1,11 @@
 // Cloudflare Worker that serves the tree publicly and keeps the shared data in D1.
-// Deployed by .github/workflows/deploy-cloudflare.yml (see README, "Cloudflare").
+// Deployed by Cloudflare Workers Builds (the app connected to this repo in the Cloudflare
+// dashboard): every push to master runs `npx wrangler deploy`, which builds first (see "build").
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "drzewo-genealogiczne",
   "main": "worker/index.ts",
+  "build": { "command": "npm run build:cloudflare" },
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist-cloudflare",
@@ -14,9 +16,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "drzewo-genealogiczne",
-      // Filled in by scripts/ensure-d1.mjs during deploy (creates the database the first time).
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // No database_id: on the first deploy Wrangler creates the database and links it to the
+      // Worker; later deploys keep using it (automatic resource provisioning).
+      "database_name": "drzewo-genealogiczne"
     }
   ],
   "observability": { "enabled": true }
