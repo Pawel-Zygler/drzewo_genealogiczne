@@ -49,6 +49,10 @@ export async function createStore(): Promise<TreeStore> {
     if (!store) throw new NoAccessError('shared storage unavailable');
     return store;
   }
+  if (import.meta.env.MODE === 'cloudflare') {
+    const { createCloudflareStore } = await import('./cloudflareStore');
+    return createCloudflareStore();
+  }
   const cfg = readFirebaseConfig();
   if (cfg) {
     const { createFirebaseStore } = await import('./firebaseStore');

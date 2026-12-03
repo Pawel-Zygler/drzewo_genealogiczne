@@ -36,6 +36,22 @@ Te klucze Firebase nie są tajne (trafiają do przeglądarki każdego odwiedzaj�
 
 Lokalnie: utwórz plik `.env.local` z linią `VITE_FIREBASE_CONFIG={"apiKey":"...","projectId":"...",...}` i uruchom `npm run dev`.
 
+## Publiczna wersja na Cloudflare (Worker + D1)
+
+Drzewo działa też jako Cloudflare Worker: strona jest publiczna, a dane trzyma wspólna baza D1, więc wszyscy edytują to samo drzewo (zmiany innych osób pojawiają się w ciągu kilku sekund). Przy pierwszym uruchomieniu baza wypełnia się 47 osobami i zdjęciami przeniesionymi z artefaktu Claude ([`worker/seed.json`](worker/seed.json)); później ten plik nie nadpisuje zmian.
+
+Jednorazowa konfiguracja (darmowy plan Cloudflare wystarczy):
+
+1. Załóż konto na <https://dash.cloudflare.com/sign-up> i wejdź raz w **Workers & Pages** (Cloudflare nada wtedy adres `*.workers.dev`).
+2. Skopiuj **Account ID** (widać go w **Workers & Pages**, po prawej stronie, albo w adresie panelu).
+3. **My Profile → API Tokens → Create Token →** szablon **Edit Cloudflare Workers**, dodaj uprawnienie **Account → D1 → Edit**, utwórz token i skopiuj go.
+4. W repozytorium: **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN` (token) i `CLOUDFLARE_ACCOUNT_ID` (Account ID).
+5. **Actions → Deploy to Cloudflare → Run workflow** (potem każdy push na `master` wdraża sam). Workflow sam tworzy bazę D1, jeśli jej nie ma. Adres strony: `https://drzewo-genealogiczne.<twoja-subdomena>.workers.dev`.
+
+Opcjonalny **kod rodziny**: jeśli w Cloudflare ustawisz sekret Workera `EDIT_KEY` (**Workers & Pages → drzewo-genealogiczne → Settings → Variables and Secrets**, typ *Secret*), oglądać może każdy, ale zapisywać tylko ktoś, kto wpisze ten kod (strona zapyta o niego raz i zapamięta). Bez `EDIT_KEY` edytować może każdy, kto ma link. Każda zmiana osób zapisuje poprzednią wersję w tabeli `history`.
+
+Lokalnie: `npm run dev:cloudflare` (strona i API na <http://localhost:8787>, lokalna baza D1 w `.wrangler/`).
+
 ## Wersja jako artefakt Claude
 
 To samo drzewo można opublikować jako artefakt Claude (strona na claude.ai z własną wspólną bazą danych, bez Firebase):
