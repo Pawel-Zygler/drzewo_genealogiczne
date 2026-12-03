@@ -5,11 +5,12 @@ import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
+// Ids stay as they were (links with ?widok=N keep working); the order is the one shown in the header.
 const VERSIONS = [
-  { id: '1', label: 'Klasyczne', title: 'Wersja 1: całe drzewo z portretami' },
-  { id: '2', label: 'Tablica', title: 'Wersja 2: potomkowie od założycieli rodu, na kredowej tablicy' },
-  { id: '3', label: 'Rodowód', title: 'Wersja 3: przodkowie jednej osoby, numerowani jak w tablicy rodowodowej' },
-  { id: '4', label: 'Wokół osoby', title: 'Wersja 4: jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść' },
+  { id: '2', label: 'Tablica', title: 'Potomkowie od założycieli rodu' },
+  { id: '4', label: 'Wokół osoby', title: 'Jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść' },
+  { id: '3', label: 'Rodowód', title: 'Przodkowie jednej osoby, numerowani jak w tablicy rodowodowej' },
+  { id: '1', label: 'Klasyczny', title: 'Całe drzewo z portretami' },
 ] as const;
 type Version = (typeof VERSIONS)[number]['id'];
 
@@ -22,7 +23,7 @@ function initialVersion(): Version {
     saved = localStorage.getItem(LS_VERSION);
   } catch {}
   const v = fromUrl || saved;
-  return VERSIONS.some(x => x.id === v) ? (v as Version) : '1';
+  return VERSIONS.some(x => x.id === v) ? (v as Version) : VERSIONS[0].id;
 }
 
 function App() {
@@ -69,7 +70,7 @@ function App() {
               title={v.title}
               onClick={() => choose(v.id)}
             >
-              <b>{v.id}</b> {v.label}
+              {v.label}
             </button>
           ))}
         </nav>

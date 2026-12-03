@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useRef, useLayoutEffect, useCallback, useEffect } from 'react';
+import { useState, useMemo, useRef, useLayoutEffect, useCallback, useEffect } from 'react';
 import calcTree from 'relatives-tree';
 import type { Person } from '../data/treeOps';
 import type { Photos, TreeStore } from '../data/store';
 import { layoutAll } from '../data/layout';
 import PersonNode from './PersonNode';
 import PersonPanel from './PersonPanel';
+import StoreBadge from './StoreBadge';
 
 // relatives-tree works on a grid of half-node units: every node takes 2x2 cells
 // and its connectors run through the centre of those cells. Positions and
@@ -135,86 +136,39 @@ export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
     return () => window.removeEventListener('resize', fitToScreen);
   }, [fitToScreen]);
 
-  const views: { id: string; label: string; color: string; bg: string }[] = [
-    { id: 'all', label: '🌐 Wszystkie Rodziny', color: '#2563eb', bg: '#eff6ff' },
-    { id: 'pawel', label: '❤️ Paweł (Ty & Dzieci)', color: '#dc2626', bg: '#fee2e2' },
-    { id: 'gosia', label: '🟣 Gosia & Rodzina', color: '#9333ea', bg: '#faf5ff' },
-    { id: 'franciszek', label: '🟠 Dziadek Franek', color: '#ea580c', bg: '#ffedd5' },
+  const views = [
+    { id: 'all', label: 'Wszystkie rodziny' },
+    { id: 'pawel', label: 'Paweł i dzieci' },
+    { id: 'gosia', label: 'Rodzina Gosi' },
+    { id: 'franciszek', label: 'Dziadek Franek' },
   ].filter(v => v.id === 'all' || nodeDataMap.has(v.id));
 
-  const zoomBtn: React.CSSProperties = {
-    padding: '4px 10px',
-    cursor: 'pointer',
-    borderRadius: '6px',
-    border: '1px solid #cbd5e1',
-    background: 'white',
-    fontFamily: 'inherit',
-  };
-
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#f8fafc', position: 'relative' }}>
-
+    <div className="alt-view classic">
       {/* Toolbar: sits above the scroll area so it never covers the tree and wraps on narrow screens */}
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '8px',
-        alignItems: 'center',
-        padding: '10px 16px',
-        background: 'white',
-        borderBottom: '1px solid #e2e8f0',
-        fontFamily: 'Outfit, sans-serif',
-        fontSize: '13px',
-        zIndex: 5,
-      }}>
-        <span style={{ fontWeight: 600 }}>Centrum widoku:</span>
-        {views.map(v => {
-          const active = activeRoot === v.id;
-          return (
-            <button
-              key={v.id}
-              onClick={() => setRootId(v.id)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                border: active ? `2px solid ${v.color}` : '1px solid #cbd5e1',
-                background: active ? v.bg : 'white',
-                fontWeight: active ? 600 : 400,
-                fontFamily: 'inherit',
-                whiteSpace: 'nowrap',
-                cursor: 'pointer',
-              }}
-            >
-              {v.label}
-            </button>
-          );
-        })}
-
-        {!store.readOnly && <button
-          onClick={() => setSelectedId(null)}
-          style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #16a34a', background: '#f0fdf4', color: '#166534', fontWeight: 600, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer' }}
-        >
-          + Dodaj osobę
-        </button>}
-        <span
-          className={`store-badge ${store.mode}`}
-          title={store.mode === 'shared'
-            ? 'Zmiany zapisują się we wspólnej bazie i od razu widzi je każdy, kto ma link.'
-            : 'Brak konfiguracji bazy danych: zmiany zapisują się tylko w tej przeglądarce.'}
-        >
-          {store.readOnly ? '● Tylko podgląd' : store.mode === 'shared' ? '● Wspólne drzewo' : '● Tryb lokalny'}
+      <div className="alt-toolbar">
+        <span className="alt-field">
+          <span>Pokaż:</span>
+          <span className="alt-seg">
+            {views.map(v => (
+              <button key={v.id} className={activeRoot === v.id ? 'on' : ''} aria-pressed={activeRoot === v.id} onClick={() => setRootId(v.id)}>
+                {v.label}
+              </button>
+            ))}
+          </span>
         </span>
-
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '5px', alignItems: 'center' }}>
-          <button onClick={() => setZoom(z => Math.max(MIN_ZOOM, Math.round((z - 0.1) * 100) / 100))} style={zoomBtn} aria-label="Pomniejsz">−</button>
-          <span style={{ minWidth: '42px', textAlign: 'center' }}>{Math.round(zoom * 100)}%</span>
-          <button onClick={() => setZoom(z => Math.min(MAX_ZOOM, Math.round((z + 0.1) * 100) / 100))} style={zoomBtn} aria-label="Powiększ">+</button>
-          <button onClick={fitToScreen} style={zoomBtn}>Dopasuj</button>
+        {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
+        <StoreBadge store={store} />
+        <div className="alt-zoom">
+          <button onClick={() => setZoom(z => Math.max(MIN_ZOOM, Math.round((z - 0.1) * 100) / 100))} aria-label="Pomniejsz">−</button>
+          <span>{Math.round(zoom * 100)}%</span>
+          <button onClick={() => setZoom(z => Math.min(MAX_ZOOM, Math.round((z + 0.1) * 100) / 100))} aria-label="Powiększ">+</button>
+          <button onClick={fitToScreen}>Dopasuj</button>
         </div>
       </div>
 
       {/* Scrollable canvas */}
-      <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflow: 'auto', position: 'relative' }}>
+      <div ref={scrollRef} className="alt-scroll">
         {/* Sized to the zoomed tree so scrollbars match what is actually visible */}
         <div style={{ width: `${treeData.width * zoom}px`, height: `${treeData.height * zoom}px`, position: 'relative' }}>
           <div style={{
@@ -245,9 +199,10 @@ export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
                         y1={y1 * HALF_H}
                         x2={x2 * HALF_W}
                         y2={y2 * HALF_H}
-                        stroke="#94a3b8"
+                        stroke="var(--thread)"
                         strokeWidth="2"
-                        strokeLinecap="square"
+                        strokeDasharray="7 6"
+                        strokeLinecap="round"
                       />
                     ))}
                   </svg>
