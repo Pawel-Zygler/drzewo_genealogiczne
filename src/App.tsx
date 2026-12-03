@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import RelativesTreeViewer from './components/RelativesTreeViewer';
 import ChalkboardTree from './components/ChalkboardTree';
 import PedigreeChart from './components/PedigreeChart';
+import FamilyFocus from './components/FamilyFocus';
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
 const VERSIONS = [
   { id: '1', label: 'Klasyczne', title: 'Wersja 1: całe drzewo z portretami' },
   { id: '2', label: 'Tablica', title: 'Wersja 2: potomkowie od założycieli rodu, na kredowej tablicy' },
   { id: '3', label: 'Rodowód', title: 'Wersja 3: przodkowie jednej osoby, numerowani jak w tablicy rodowodowej' },
+  { id: '4', label: 'Wokół osoby', title: 'Wersja 4: jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść' },
 ] as const;
 type Version = (typeof VERSIONS)[number]['id'];
 
@@ -52,11 +54,11 @@ function App() {
   };
 
   return (
-    <div className="app-container">
+    <div className={`app-container v${version}`}>
       <header className="header">
         <div className="header-text">
           <h1>Drzewo Genealogiczne</h1>
-          <p>Historia naszej rodziny. Kliknij na osobę, aby ją edytować lub dodać krewnych.</p>
+          <p>Historia naszej rodziny. {version === '4' ? 'Kliknij krewnego, aby przejść do jego najbliższych.' : 'Kliknij na osobę, aby ją edytować lub dodać krewnych.'}</p>
         </div>
         <nav className="version-switch" aria-label="Wersja widoku">
           {VERSIONS.map(v => (
@@ -84,6 +86,8 @@ function App() {
           )
         ) : version === '2' ? (
           <ChalkboardTree store={store} />
+        ) : version === '4' ? (
+          <FamilyFocus store={store} />
         ) : version === '3' ? (
           <PedigreeChart store={store} />
         ) : (
