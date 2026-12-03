@@ -548,3 +548,355 @@ body {
   .alt-field select { max-width: 70vw; }
   .alt-zoom { margin-left: 0; }
 }
+
+/* ---------- Version 4: "Wokół osoby" (one person, family sewn around them) ---------- */
+
+.v4 {
+  --linen: #edefe8;
+  --paper: #fafbf7;
+  --ink: #1e2940;
+  --muted: #5f6858;
+  --rule: #d2d6c9;
+  --thread: #a8232e;
+  --serif: 'Alegreya', Georgia, serif;
+  --sans: 'Alegreya Sans', 'Outfit', sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--linen);
+}
+
+/* The header takes the linen look while this version is on. */
+.v4 .header {
+  background: var(--linen);
+  color: var(--ink);
+  box-shadow: none;
+  border-bottom: 1px solid var(--rule);
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+.v4 .header h1 { font-family: var(--serif); font-weight: 700; font-size: 1.85rem; letter-spacing: -0.01em; }
+.v4 .header p { color: var(--muted); opacity: 1; font-weight: 400; font-size: 1rem; }
+.v4 .version-switch { background: var(--paper); border-color: var(--rule); }
+.v4 .version-switch button { color: var(--muted); font-size: 14px; }
+.v4 .version-switch button:hover { color: var(--ink); }
+.v4 .version-switch button b { background: var(--linen); color: var(--ink); }
+.v4 .version-switch button.on { background: var(--ink); color: var(--paper); }
+.v4 .version-switch button.on b { background: var(--paper); color: var(--ink); }
+
+.ff .ff-toolbar {
+  background: var(--linen);
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+  padding: 10px 24px;
+}
+.ff-toolbar .ff-add {
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 500;
+}
+.ff-toolbar .ff-add:hover { background: var(--ink); color: var(--paper); }
+.ff .store-badge { font-size: 14px; }
+.ff .store-badge.local { background: transparent; color: #8a5a12; }
+.ff .store-badge.shared { background: transparent; color: #2f6b3b; }
+
+.ff-search { position: relative; flex: 0 1 300px; min-width: 180px; }
+.ff-search input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  padding: 7px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.ff-search input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ff-hits {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(30, 41, 64, 0.14);
+  z-index: 30;
+}
+.ff-hits li.ff-muted { padding: 8px 10px; }
+.ff-toolbar .ff-hits button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 7px 10px;
+  color: var(--ink);
+}
+.ff-toolbar .ff-hits button span { color: var(--muted); font-size: 13px; }
+.ff-toolbar .ff-hits button:hover,
+.ff-toolbar .ff-hits button:focus-visible { background: var(--linen); }
+
+.ff-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  background: var(--linen);
+}
+
+.ff-stage {
+  position: relative;
+  padding: 28px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 52px;
+  min-width: 0;
+}
+.ff-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ff-thread path {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 7 6;
+  animation: ff-sew 0.7s ease-out both;
+}
+@keyframes ff-sew {
+  from { stroke-dashoffset: 39; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.ff-band { position: relative; z-index: 1; }
+.ff-band h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+/* Row labels sit to the left of their cards, clear of the thread. */
+.ff-parents, .ff-children { display: flex; align-items: flex-start; }
+.ff-parents h3, .ff-children h3 {
+  position: absolute;
+  right: calc(100% + 20px);
+  top: 18px;
+  white-space: nowrap;
+}
+.ff-children h3 { top: 18px; }
+.ff-group { display: flex; flex-direction: column; gap: 6px; }
+.ff-group-label { font-size: 0.85rem; color: var(--muted); font-style: italic; font-family: var(--serif); }
+.ff-group-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.ff-children .ff-card { width: 190px; }
+.ff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px; }
+.ff-children .ff-row { gap: 14px 18px; }
+.ff-col { display: flex; flex-direction: column; gap: 12px; }
+
+.ff-middle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+  width: 100%;
+}
+.ff-siblings { justify-self: end; }
+.ff-spouses { justify-self: start; }
+.ff-spouses h3 { margin-left: 2px; }
+
+.ff-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 210px;
+  box-sizing: border-box;
+  padding: 8px 12px 8px 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.ff-card:hover { border-color: var(--ink); transform: translateY(-1px); }
+.ff-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ff-card img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.ff-card-text { display: flex; flex-direction: column; min-width: 0; }
+.ff-name { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.ff-meta { font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
+.ff-card.gone img, .ff-focus.gone img { filter: grayscale(1); }
+
+/* The chosen person: a linen sampler with a sewn border. */
+.ff-focus {
+  position: relative;
+  z-index: 1;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 26px 26px 22px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  outline: 2px dashed var(--thread);
+  outline-offset: -9px;
+  box-shadow: 0 1px 0 var(--rule), 0 14px 30px -18px rgba(30, 41, 64, 0.35);
+}
+.ff-focus img { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; }
+.ff-focus h2 {
+  margin: 12px 0 2px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ff-focus p { margin: 4px 0 0; }
+.ff-role { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); }
+.ff-dates { font-variant-numeric: oldstyle-nums; font-size: 1rem; }
+.ff-notes { font-size: 0.95rem; line-height: 1.45; color: var(--ink); text-align: left; max-width: 34ch; margin: 10px auto 0 !important; }
+.ff-edit {
+  margin-top: 16px;
+  font: inherit;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+.ff-edit:hover { background: #2c3a58; }
+.ff-edit:focus-visible { outline: 2px solid var(--thread); outline-offset: 2px; }
+
+.ff-alone { color: var(--muted); max-width: 40ch; text-align: center; margin: 0; }
+
+/* Side column: how the chosen person is related to "Ty". */
+.ff-aside {
+  position: sticky;
+  top: 0;
+  padding: 28px 24px 32px;
+  border-left: 1px solid var(--rule);
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.ff-aside h3 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.ff-aside h3 + .ff-trail { margin-top: 0; }
+.ff-aside .ff-path + h3, .ff-aside .ff-muted + h3 { margin-top: 32px; }
+.ff-muted { color: var(--muted); line-height: 1.45; margin: 0; }
+
+.ff-path { list-style: none; margin: 0; padding: 0; }
+.ff-path li {
+  position: relative;
+  padding: 0 0 16px 22px;
+}
+.ff-path li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--thread);
+}
+.ff-path li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 19px;
+  bottom: 2px;
+  border-left: 2px dashed var(--thread);
+}
+.ff-path li.here strong { font-family: var(--serif); font-size: 1.15rem; }
+.ff-kin { display: block; font-size: 0.85rem; color: var(--muted); }
+.ff-path button, .ff-trail button {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+.ff-path button:hover, .ff-trail button:hover { text-decoration-color: var(--ink); }
+.ff-path button:focus-visible, .ff-trail button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ff-trail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* Moving to a relative: the family slides in from where that relative stood. */
+.ff-stage .ff-band, .ff-stage .ff-focus { animation: ff-in 0.35s ease-out both; }
+.from-parent { --ff-dy: -18px; }
+.from-child { --ff-dy: 18px; }
+.from-spouse { --ff-dx: 22px; }
+.from-sibling { --ff-dx: -22px; }
+@keyframes ff-in {
+  from { opacity: 0; transform: translate(var(--ff-dx, 0), var(--ff-dy, 0)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-thread path, .ff-stage .ff-band, .ff-stage .ff-focus { animation: none; }
+  .ff-card { transition: none; }
+}
+
+@media (max-width: 1100px) {
+  .ff-body { grid-template-columns: minmax(0, 1fr); }
+  .ff-aside { position: static; border-left: none; border-top: 1px solid var(--rule); min-height: 0; }
+}
+
+@media (max-width: 760px) {
+  .ff .ff-toolbar { padding: 8px 16px; }
+  .ff-search { flex: 1 1 100%; }
+  .ff-stage { padding: 20px 16px 32px; gap: 36px; }
+  .ff-middle { display: contents; }
+  .ff-parents { order: 0; }
+  .ff-focus { order: 1; }
+  .ff-spouses { order: 2; }
+  .ff-children { order: 3; }
+  .ff-siblings { order: 4; }
+  .ff-siblings:not(:has(.ff-card)) { display: none; }
+  .ff-band { width: 100%; }
+  .ff-parents, .ff-children { flex-direction: column; align-items: stretch; }
+  .ff-parents h3, .ff-children h3 { position: static; text-align: center; }
+  .ff-children .ff-card { width: min(100%, 170px); }
+  .ff-group { width: 100%; align-items: center; }
+  .ff-group-label { text-align: center; }
+  .ff-group-cards { justify-content: center; }
+  .ff-spouses h3, .ff-siblings h3 { text-align: center; }
+  .ff-siblings .ff-col, .ff-spouses .ff-col { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .ff-focus { width: min(100%, 320px); }
+  .ff-card { width: min(100%, 170px); padding: 6px 10px 6px 6px; }
+  .ff-card img { width: 36px; height: 36px; }
+  .ff-name { font-size: 0.98rem; }
+  .ff-row { gap: 12px; }
+  .ff-children .ff-row { gap: 10px; }
+  .ff-aside { padding: 20px 16px 28px; }
+  .v4 .header h1 { font-size: 1.45rem; }
+}
