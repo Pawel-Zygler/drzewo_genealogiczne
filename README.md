@@ -2,11 +2,13 @@
 
 [![Deploy static content to Pages](https://github.com/Pawel-Zygler/drzewo_genealogiczne/actions/workflows/deploy.yml/badge.svg)](https://github.com/Pawel-Zygler/drzewo_genealogiczne/actions/workflows/deploy.yml)
 
-👉 **[Kliknij tutaj, aby zobaczyć podgląd drzewa genealogicznego!](https://Pawel-Zygler.github.io/drzewo_genealogiczne/)**
+👉 **[Drzewo na Cloudflare: wspólna wersja, którą edytuje cała rodzina](https://drzewo-genealogiczne.zygler-pawel.workers.dev)**
+
+Zmiany zapisane tam widzą wszyscy. Starsza [wersja na GitHub Pages](https://Pawel-Zygler.github.io/drzewo_genealogiczne/) zapisuje zmiany tylko w Twojej przeglądarce.
 
 Projekt dotyczący mojej rodziny.
 
-**Uwaga do wdrożeń:** Każdy push (zapis do repozytorium) na główną gałąź automatycznie zaktualizuje interaktywne drzewo pod powyższym linkiem.
+**Uwaga do wdrożeń:** Każdy push (zapis do repozytorium) na główną gałąź automatycznie aktualizuje obie wersje: Cloudflare (Workers Builds) i GitHub Pages.
 
 ## Edycja drzewa przez link
 
@@ -40,13 +42,7 @@ Lokalnie: utwórz plik `.env.local` z linią `VITE_FIREBASE_CONFIG={"apiKey":"..
 
 Drzewo działa też jako Cloudflare Worker: strona jest publiczna, a dane trzyma wspólna baza D1, więc wszyscy edytują to samo drzewo (zmiany innych osób pojawiają się w ciągu kilku sekund). Przy pierwszym uruchomieniu baza wypełnia się 47 osobami i zdjęciami przeniesionymi z artefaktu Claude ([`worker/seed.json`](worker/seed.json)); później ten plik nie nadpisuje zmian.
 
-Jednorazowa konfiguracja (darmowy plan Cloudflare wystarczy):
-
-1. Załóż konto na <https://dash.cloudflare.com/sign-up> i wejdź raz w **Workers & Pages** (Cloudflare nada wtedy adres `*.workers.dev`).
-2. Skopiuj **Account ID** (widać go w **Workers & Pages**, po prawej stronie, albo w adresie panelu).
-3. **My Profile → API Tokens → Create Token →** szablon **Edit Cloudflare Workers**, dodaj uprawnienie **Account → D1 → Edit**, utwórz token i skopiuj go.
-4. W repozytorium: **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN` (token) i `CLOUDFLARE_ACCOUNT_ID` (Account ID).
-5. **Actions → Deploy to Cloudflare → Run workflow** (potem każdy push na `master` wdraża sam). Workflow sam tworzy bazę D1, jeśli jej nie ma. Adres strony: `https://drzewo-genealogiczne.<twoja-subdomena>.workers.dev`.
+Wdrożenie robi **Cloudflare Workers Builds**: aplikacja `drzewo-genealogiczne` w panelu Cloudflare (**Workers & Pages**) jest połączona z tym repozytorium, więc każdy push na `master` uruchamia `npx wrangler deploy`. Wrangler sam buduje stronę (`npm run build:cloudflare`, pole `build` w [`wrangler.jsonc`](wrangler.jsonc)), a przy pierwszym wdrożeniu tworzy bazę D1 i podpina ją do Workera. Nazwa Workera w panelu musi być taka sama jak `name` w `wrangler.jsonc`. Status i logi wdrożeń: **Workers & Pages → drzewo-genealogiczne → Deployments**.
 
 Opcjonalny **kod rodziny**: jeśli w Cloudflare ustawisz sekret Workera `EDIT_KEY` (**Workers & Pages → drzewo-genealogiczne → Settings → Variables and Secrets**, typ *Secret*), oglądać może każdy, ale zapisywać tylko ktoś, kto wpisze ten kod (strona zapyta o niego raz i zapamięta). Bez `EDIT_KEY` edytować może każdy, kto ma link. Każda zmiana osób zapisuje poprzednią wersję w tabeli `history`.
 
