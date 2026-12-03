@@ -3,6 +3,7 @@ import RelativesTreeViewer from './components/RelativesTreeViewer';
 import ChalkboardTree from './components/ChalkboardTree';
 import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
+import SnapshotPicker, { dayLabel } from './components/SnapshotPicker';
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
 // Ids stay as they were (links with ?widok=N keep working); the order is the one shown in the header.
@@ -30,6 +31,25 @@ function App() {
   const [store, setStore] = useState<TreeStore | null>(null);
   const [noAccess, setNoAccess] = useState(false);
   const [version, setVersion] = useState<Version>(initialVersion);
+  // A daily copy picked for read-only viewing; null = the current tree (always the default).
+  const [snapshotDay, setSnapshotDay] = useState<string | null>(null);
+  const [snapshotStore, setSnapshotStore] = useState<TreeStore | null>(null);
+  const cloudflare = import.meta.env.MODE === 'cloudflare';
+
+  useEffect(() => {
+    if (!snapshotDay) return setSnapshotStore(null);
+    let live = true;
+    import('./data/cloudflareStore')
+      .then(m => m.createSnapshotStore(snapshotDay))
+      .then(s => live && setSnapshotStore(s))
+      .catch(e => {
+        console.error(e);
+        if (live) setSnapshotDay(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [snapshotDay]);
 
   useEffect(() => {
     createStore()
@@ -54,6 +74,8 @@ function App() {
     } catch {}
   };
 
+  const viewStore = snapshotDay ? snapshotStore : store;
+
   return (
     <div className={`app-container v${version}`}>
       <header className="header">
@@ -74,9 +96,16 @@ function App() {
             </button>
           ))}
         </nav>
+        {cloudflare && <SnapshotPicker value={snapshotDay} onChange={setSnapshotDay} />}
       </header>
+      {snapshotDay && (
+        <div className="snapshot-banner" role="status">
+          Oglądasz kopię drzewa z {dayLabel(snapshotDay)} (zapisaną o północy). Nie można jej zmienić ani usunąć.
+          <button onClick={() => setSnapshotDay(null)}>Wróć do aktualnej wersji</button>
+        </div>
+      )}
       <main className="tree-container">
-        {!store ? (
+        {!viewStore ? (
           noAccess ? (
             <div className="tree-empty">
               <h2>Brak dostępu do wspólnego drzewa</h2>
@@ -86,13 +115,13 @@ function App() {
             <div className="tree-loading">Wczytywanie…</div>
           )
         ) : version === '2' ? (
-          <ChalkboardTree store={store} />
+          <ChalkboardTree key={snapshotDay ?? 'live'} store={viewStore} />
         ) : version === '4' ? (
-          <FamilyFocus store={store} />
+          <FamilyFocus key={snapshotDay ?? 'live'} store={viewStore} />
         ) : version === '3' ? (
-          <PedigreeChart store={store} />
+          <PedigreeChart key={snapshotDay ?? 'live'} store={viewStore} />
         ) : (
-          <RelativesTreeViewer store={store} />
+          <RelativesTreeViewer key={snapshotDay ?? 'live'} store={viewStore} />
         )}
       </main>
     </div>

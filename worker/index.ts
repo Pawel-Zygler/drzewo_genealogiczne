@@ -6,6 +6,11 @@
 //   POST   /api/changes        { put: Person[], remove: string[] }  -> { version }
 //   PUT    /api/photos/:id     { data: "data:image/jpeg;base64,..." } -> { version }
 //   DELETE /api/photos/:id     -> { version }
+//   GET    /api/snapshots      [{ day, at, people }]   daily copies, newest first (read-only)
+//   GET    /api/snapshots/:day { day, at, people: Person[], photos: {id: dataUrl} }
+//
+// Every day at 00:00 Europe/Warsaw a cron trigger copies the whole tree into
+// `snapshots` / `snapshot_photos`. There is no API to change or delete a copy.
 //
 // If the secret EDIT_KEY is set, writes need the header `X-Edit-Key: <EDIT_KEY>`.
 // Reading is always public. Every change to people stores the previous version
@@ -25,7 +30,40 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, data TEXT NOT NULL, at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, before TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS snapshots (day TEXT PRIMARY KEY, at TEXT NOT NULL, people TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS snapshot_photos (day TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (day, id))`,
 ];
+
+const TZ = 'Europe/Warsaw';
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Date ("2026-12-04") and hour (0-23) of `ms` in Polish time. */
+export function warsawClock(ms: number) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(ms))
+      .map(p => [p.type, p.value]),
+  );
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
+}
+
+/** Copies the current tree into the snapshot for `day`. Never overwrites an existing copy. */
+export async function takeSnapshot(db: D1Database, day: string, at = new Date().toISOString()) {
+  const exists = await db.prepare(`SELECT 1 FROM snapshots WHERE day = ?`).bind(day).first();
+  if (exists) return false;
+  const [people, photos] = await db.batch<{ id: string; data: string }>([
+    db.prepare(`SELECT id, data FROM people ORDER BY id`),
+    db.prepare(`SELECT id, data FROM photos`),
+  ]);
+  const list = people.results.map(r => ({ ...JSON.parse(r.data), id: r.id }));
+  await db.batch([
+    db.prepare(`INSERT OR IGNORE INTO snapshots (day, at, people) VALUES (?, ?, ?)`).bind(day, at, JSON.stringify(list)),
+    ...photos.results.map(r =>
+      db.prepare(`INSERT OR IGNORE INTO snapshot_photos (day, id, data) VALUES (?, ?, ?)`).bind(day, r.id, r.data),
+    ),
+  ]);
+  return true;
+}
 
 let ready: Promise<void> | null = null;
 
@@ -136,6 +174,23 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   await ready;
 
   if (path === '/api/tree' && req.method === 'GET') return getTree(env.DB, req);
+  if (path === '/api/snapshots' && req.method === 'GET') {
+    const rows = await env.DB.prepare(`SELECT day, at, json_array_length(people) AS people FROM snapshots ORDER BY day DESC`).all();
+    return json(rows.results);
+  }
+  const snap = path.match(/^\/api\/snapshots\/([^/]+)$/);
+  if (snap && req.method === 'GET') {
+    const day = decodeURIComponent(snap[1]);
+    if (!DAY_RE.test(day)) return json({ error: 'Niepoprawna data.' }, 400);
+    const row = await env.DB.prepare(`SELECT day, at, people FROM snapshots WHERE day = ?`).bind(day).first<{ day: string; at: string; people: string }>();
+    if (!row) return json({ error: 'Nie ma kopii z tego dnia.' }, 404);
+    const photos = await env.DB.prepare(`SELECT id, data FROM snapshot_photos WHERE day = ?`).bind(day).all<{ id: string; data: string }>();
+    return json(
+      { day: row.day, at: row.at, people: JSON.parse(row.people), photos: Object.fromEntries(photos.results.map(r => [r.id, r.data])) },
+      200,
+      { 'cache-control': 'public, max-age=3600' },
+    );
+  }
 
   const write = req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE';
   if (write && env.EDIT_KEY && req.headers.get('x-edit-key') !== env.EDIT_KEY) {
@@ -159,5 +214,19 @@ export default {
       }
     }
     return env.ASSETS.fetch(req);
+  },
+
+  // Cron runs at 22:00 and 23:00 UTC; only the run that falls on 00:00 in Poland
+  // (winter or summer time) makes the copy, named after the new day.
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    const { day, hour } = warsawClock(event.scheduledTime);
+    if (hour !== 0) return;
+    ctx.waitUntil(
+      (async () => {
+        ready ??= ensureDb(env.DB);
+        await ready;
+        await takeSnapshot(env.DB, day, new Date(event.scheduledTime).toISOString());
+      })(),
+    );
   },
 } satisfies ExportedHandler<Env>;
