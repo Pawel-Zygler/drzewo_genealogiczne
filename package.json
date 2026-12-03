@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:artifact": "node scripts/build-artifact.mjs"
+    "build:artifact": "node scripts/build-artifact.mjs",
+    "build:cloudflare": "vite build --mode cloudflare",
+    "dev:cloudflare": "npm run build:cloudflare && wrangler dev",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "keywords": [],
   "author": "",
@@ -20,12 +23,14 @@
     "relatives-tree": "^3.2.2"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.7.0",
     "gh-pages": "^6.3.0",
     "typescript": "^7.0.2",
     "vite": "^5.4.21",
-    "vitest": "^1.6.0"
+    "vitest": "^1.6.0",
+    "wrangler": "^4.171.0"
   }
 }

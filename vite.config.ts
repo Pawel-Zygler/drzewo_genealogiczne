@@ -5,12 +5,16 @@ import react from '@vitejs/plugin-react'
 export default defineConfig(({ mode }) => {
   // `npm run build:artifact` builds one self-contained page for a Claude artifact
   // (see scripts/build-artifact.mjs); everything else is the GitHub Pages build.
+  // `npm run build:cloudflare` builds for the Cloudflare Worker (served from the domain root).
   const artifact = mode === 'artifact';
+  const cloudflare = mode === 'cloudflare';
   return {
     plugins: [react()],
-    base: artifact ? './' : '/drzewo_genealogiczne/', // GitHub Pages repo name
+    base: artifact ? './' : cloudflare ? '/' : '/drzewo_genealogiczne/', // GitHub Pages repo name
     server: {
       port: 8006,
+      // `npm run dev:cloudflare`: the app on Vite, the API on `wrangler dev` (port 8787).
+      proxy: cloudflare ? { '/api': 'http://localhost:8787' } : undefined,
     },
     build: artifact
       ? {
@@ -20,6 +24,8 @@ export default defineConfig(({ mode }) => {
           modulePreload: false,
           rollupOptions: { output: { inlineDynamicImports: true } },
         }
-      : undefined,
+      : cloudflare
+        ? { outDir: 'dist-cloudflare' }
+        : undefined,
   }
 })
