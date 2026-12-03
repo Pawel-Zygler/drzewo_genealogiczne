@@ -4,6 +4,7 @@ import {
   addRelation,
   canLink,
   deletePerson,
+  LinkError,
   removeRelation,
   updatePerson,
   MAX_PARENTS,
@@ -69,6 +70,7 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
       await fn();
     } catch (e: any) {
       console.error(e);
+      if (e instanceof LinkError) return onError(e.message);
       onError(e?.code === 'permission-denied' || e?.code === 'invalid_argument' ? 'Nie masz uprawnień do edycji tego drzewa.' : 'Nie udało się zapisać zmian. Spróbuj ponownie.');
     } finally {
       setBusy(false);

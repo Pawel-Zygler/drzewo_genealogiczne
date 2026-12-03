@@ -1,0 +1,29 @@
+name: Testy
+
+on:
+  pull_request:
+  push:
+    branches: ['master', 'main']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Testy jednostkowe i integracyjne (Vitest)
+        run: npm test
+      - name: Przeglądarka dla Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Testy end-to-end (Playwright)
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

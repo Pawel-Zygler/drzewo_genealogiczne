@@ -5,3 +5,5 @@ dist/
 .env.local
 dist-artifact
 artifact/
+test-results/
+playwright-report/

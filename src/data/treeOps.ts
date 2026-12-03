@@ -32,6 +32,9 @@ const INVERSE: Record<RelKind, RelKind> = {
 
 export const MAX_PARENTS = 2;
 
+/** A relation that is not allowed; the message is shown to the user as is. */
+export class LinkError extends Error {}
+
 const clone = (nodes: Person[]): Person[] =>
   nodes.map(n => ({
     ...n,
@@ -126,7 +129,22 @@ export function addRelation(nodes: Person[], personId: string, otherId: string, 
 export function removeRelation(nodes: Person[], personId: string, otherId: string): Person[] {
   const next = clone(nodes);
   const map = new Map(next.map(n => [n.id, n]));
+  const a = map.get(personId);
+  const b = map.get(otherId);
+  // Which side was the child, if this was a parent link.
+  const child = a && has(a.parents, otherId) ? a : b && has(b.parents, personId) ? b : null;
+  const parent = child === a ? b : a;
   (['parent', 'child', 'spouse', 'sibling'] as RelKind[]).forEach(k => unlink(map, personId, otherId, k));
+  if (child && parent) {
+    // Siblings only through this parent stop being siblings, e.g. a child
+    // attached to the wrong family by mistake and then detached.
+    for (const c of parent.children) {
+      const other = map.get(c.id);
+      if (!other || !has(child.siblings, other.id)) continue;
+      const shared = child.parents.some(p => has(other.parents, p.id));
+      if (!shared) unlink(map, child.id, other.id, 'sibling');
+    }
+  }
   return next;
 }
 
@@ -163,7 +181,12 @@ export function addPerson(
     ...clean(fields),
   } as Person;
   let next = [...nodes, person];
-  if (relation) next = addRelation(next, relation.to, id, relation.kind, relation.coParentId);
+  if (relation) {
+    const err = canLink(next, relation.to, id, relation.kind);
+    // Never add the person unconnected when the link they were meant for is not allowed.
+    if (err) throw new LinkError(err);
+    next = addRelation(next, relation.to, id, relation.kind, relation.coParentId);
+  }
   return { nodes: next, id };
 }
 
