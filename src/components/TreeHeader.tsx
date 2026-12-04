@@ -32,6 +32,7 @@ function About({ store }: { store: TreeStore }) {
         {s.families_named.length ? `Rodziny ${joinPl(s.families_named)}. ` : ''}
         <span className="header-hint">Kliknij osobę, aby zobaczyć szczegóły albo dopisać krewnych.</span>
       </p>
+      <p className="row-hint">Drzewo w liczbach</p>
       <ul className="header-stats" aria-label="Drzewo w liczbach">
         {items.map(([n, label]) => (
           <li key={label}>

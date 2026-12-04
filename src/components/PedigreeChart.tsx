@@ -7,6 +7,8 @@ import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
+import Icon from './Icon';
+import { formatDate } from '../data/dates';
 
 const BOX_W = 236;
 const BOX_H = 98;
@@ -53,6 +55,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
 
   const toolbar = (
     <>
+      <p className="row-hint">Wybierz osobę i pokolenia albo dodaj osobę</p>
       <label className="alt-field">
         <span>Osoba:</span>
         <select value={activeRoot || ''} onChange={e => setRootId(e.target.value)}>
@@ -69,7 +72,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           ))}
         </span>
       </span>
-      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
+      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}><Icon name="plus" /> Dodaj osobę</button>}
       <StoreBadge store={store} />
     </>
   );
@@ -121,8 +124,8 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           <span>{p.label}{p.deceased && !p.label.includes('†') ? ' †' : ''}</span>
         </span>
         <span className="ped-body">
-          <Row k="ur." v={p.born} />
-          <Row k="zm." v={p.died} />
+          <Row k="ur." v={formatDate(p.born)} />
+          <Row k="zm." v={formatDate(p.died)} />
           {p.role && <span className="ped-note">{p.role}</span>}
         </span>
       </button>

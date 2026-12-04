@@ -6,6 +6,7 @@ import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
+import Icon from './Icon';
 
 const HEART = 'M0 4 C-2 -1 -9 -1 -9 4.5 C-9 9 -3 12 0 15 C3 12 9 9 9 4.5 C9 -1 2 -1 0 4 Z';
 
@@ -51,6 +52,7 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
 
   const toolbar = (
     <>
+      <p className="row-hint">Wybierz ród albo dodaj osobę</p>
       <label className="alt-field">
         <span>Ród:</span>
         <select value={activeRoot} onChange={e => setRootId(e.target.value)}>
@@ -59,7 +61,7 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
           ))}
         </select>
       </label>
-      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
+      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}><Icon name="plus" /> Dodaj osobę</button>}
       <StoreBadge store={store} />
     </>
   );

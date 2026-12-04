@@ -6,6 +6,7 @@ import { familyOf, kinPath, kinWord, viewerId } from '../data/kinship';
 import PersonPanel from './PersonPanel';
 import { avatarUrl } from './PersonNode';
 import StoreBadge from './StoreBadge';
+import Icon from './Icon';
 
 // Version 4: one person at a time, with their closest family sewn around them.
 // Click a relative to move to them; the side column shows how they are related
@@ -79,9 +80,10 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
   return (
     <div className="alt-view ff">
       <div className="alt-toolbar ff-toolbar">
+        <p className="row-hint">Znajdź osobę albo dodaj nową</p>
         {nodes && <Search people={nodes} onPick={id => go(id, 'jump')} />}
         {!store.readOnly && (
-          <button className="ff-add" onClick={() => setPanelId(null)}>Dodaj osobę</button>
+          <button className="ff-add" onClick={() => setPanelId(null)}><Icon name="plus" /> Dodaj osobę</button>
         )}
         <StoreBadge store={store} />
       </div>

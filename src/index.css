@@ -1233,3 +1233,53 @@ body {
 }
 .app-container .person-panel .panel-close:hover { background: var(--linen); }
 .app-container .person-panel .panel-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* Short captions over the rows at the top; only on phones, where the rows sit stacked. */
+.row-hint { display: none; }
+@media (max-width: 640px) {
+  .app-container .row-hint {
+    display: block;
+    margin: 0 0 -4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+  .app-container .header-text .row-hint { margin: 8px 0 -2px; }
+  .app-container .alt-toolbar { flex-wrap: wrap; row-gap: 6px; }
+  .app-container .alt-toolbar .row-hint { flex: 0 0 100%; margin: 0; }
+  .app-container .alt-field { flex: 1 1 0; }
+  .ff-search { flex: 1 1 0; }
+  .app-container .alt-add .icon,
+  .app-container .ff-add .icon { margin-right: 4px; }
+}
+.alt-add .icon, .ff-add .icon { vertical-align: -3px; }
+@media (max-width: 640px) { .header-stats { margin-top: 4px; } }
+@media (max-width: 640px) {
+  .app-container .header .row-hint { font-size: 0.68rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; }
+  /* Rodowód: the person on its own line, generations and "Dodaj osobę" below. */
+  .app-container .pedigree .alt-field:not(:has(.alt-seg)) { flex: 1 1 100%; }
+}
+
+/* Birth and death: a date picked from the calendar. */
+.panel-form .date-field { display: flex; flex-direction: column; gap: 4px; }
+.panel-form .date-input { display: flex; gap: 8px; align-items: center; }
+.panel-form .date-input input { flex: 1; min-width: 0; box-sizing: border-box; }
+.panel-form .date-legacy { margin: 0; font-size: 12px; color: #8a5a12; }
+
+/* The close button stays in reach while the panel scrolls: a sticky strip across the top of the panel. */
+.app-container .person-panel .panel-close-bar {
+  position: sticky;
+  top: -20px;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  margin: -20px -20px 0;
+  padding: 6px 8px 0;
+  height: 44px;
+  background: var(--paper);
+}
+.app-container .person-panel .panel-close { position: static; }
+.app-container .person-panel .panel-close-bar + .panel-head { margin-top: 4px; }

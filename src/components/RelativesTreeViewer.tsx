@@ -6,6 +6,7 @@ import { layoutAll } from '../data/layout';
 import PersonNode from './PersonNode';
 import PersonPanel from './PersonPanel';
 import StoreBadge from './StoreBadge';
+import Icon from './Icon';
 
 // relatives-tree works on a grid of half-node units: every node takes 2x2 cells
 // and its connectors run through the centre of those cells. Positions and
@@ -147,6 +148,7 @@ export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
     <div className="alt-view classic">
       {/* Toolbar: sits above the scroll area so it never covers the tree and wraps on narrow screens */}
       <div className="alt-toolbar">
+        <p className="row-hint">Wybierz rodzinę albo dodaj osobę</p>
         <span className="alt-field">
           <span>Pokaż:</span>
           <span className="alt-seg">
@@ -157,7 +159,7 @@ export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
             ))}
           </span>
         </span>
-        {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
+        {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}><Icon name="plus" /> Dodaj osobę</button>}
         <StoreBadge store={store} />
         <div className="alt-zoom">
           <button onClick={() => setZoom(z => Math.max(MIN_ZOOM, Math.round((z - 0.1) * 100) / 100))} aria-label="Pomniejsz">−</button>
