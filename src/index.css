@@ -1055,3 +1055,9 @@ body {
   .header-stats { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; max-width: 100%; gap: 4px 16px; font-size: 0.9rem; scrollbar-width: none; }
   .app-container .version-switch { align-self: stretch; }
 }
+
+/* Keep the header inside the screen: the one-line stats row scrolls on its own instead of widening the page. */
+.app-container .header-text { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .app-container .header { align-items: stretch; }
+}
