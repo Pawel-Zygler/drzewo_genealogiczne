@@ -17,6 +17,9 @@ import {
 import type { Photos, TreeStore } from '../data/store';
 import { avatarUrl } from './PersonNode';
 import Icon from './Icon';
+import PlaceField from './PlaceField';
+import { cleanPlace, cleanStops, hasPoint, locate, routeOf, type Place } from '../data/places';
+import { kindLabel } from '../data/journey';
 
 type Props = {
   /** null = adding a brand new, unconnected person */
@@ -28,6 +31,8 @@ type Props = {
   onFocus: (id: string) => void;
   /** Hide "Pokaż drzewo tej osoby" when the view already centres on this person. */
   canFocus?: boolean;
+  /** Open straight in the edit form (used by the map to fill in places). */
+  startInEdit?: boolean;
   onError: (msg: string) => void;
 };
 
@@ -45,18 +50,18 @@ const GROUPS: { key: 'parents' | 'spouses' | 'siblings' | 'children'; title: str
   { key: 'children', title: 'Dzieci' },
 ];
 
-export default function PersonPanel({ personId, nodes, photos, store, onSelect, onFocus, onError, canFocus = true }: Props) {
+export default function PersonPanel({ personId, nodes, photos, store, onSelect, onFocus, onError, canFocus = true, startInEdit = false }: Props) {
   const person = personId ? nodes.find(n => n.id === personId) || null : null;
   const readOnly = !!store.readOnly;
-  const [mode, setMode] = useState<'view' | 'edit' | { add: RelKind }>(personId ? 'view' : 'edit');
+  const [mode, setMode] = useState<'view' | 'edit' | { add: RelKind }>(personId && !startInEdit ? 'view' : 'edit');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setMode(personId ? 'view' : 'edit');
+    setMode(personId && !startInEdit ? 'view' : 'edit');
     setConfirmDelete(false);
-  }, [personId]);
+  }, [personId, startInEdit]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onSelect(null);
@@ -191,6 +196,8 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
 
           {person.notes && <p className="notes">{person.notes}</p>}
 
+          <PlacesSummary person={person} />
+
           {!readOnly && <h3>Dodaj</h3>}
           {!readOnly && <div className="panel-actions">
             <button aria-label="Dodaj rodzica" onClick={() => setMode({ add: 'parent' })} disabled={person.parents.length >= MAX_PARENTS}><Icon name="plus" /> Rodzica</button>
@@ -287,19 +294,41 @@ function PersonForm({
     deceased: !!initial?.deceased,
     notes: initial?.notes || '',
   });
+  const [places, setPlaces] = useState<{ birth?: Place; stops: (Place | undefined)[]; now?: Place }>({
+    birth: initial?.birthPlace,
+    stops: initial?.stops || [],
+    now: initial?.residence,
+  });
+  const [locating, setLocating] = useState(false);
+  const setStop = (i: number, p: Place | undefined) => setPlaces(prev => ({ ...prev, stops: prev.stops.map((s, j) => (j === i ? p : s)) }));
+  const moveStop = (i: number, by: number) =>
+    setPlaces(prev => {
+      const stops = [...prev.stops];
+      const j = i + by;
+      if (j < 0 || j >= stops.length) return prev;
+      [stops[i], stops[j]] = [stops[j], stops[i]];
+      return { ...prev, stops };
+    });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value });
 
   return (
     <form
       className="panel-form"
-      onSubmit={e => {
+      onSubmit={async e => {
         e.preventDefault();
         const label = joinName(f.first, f.last);
-        if (!label) return;
+        if (!label || locating) return;
         const { first, last, maiden, ...rest } = f;
+        // A place typed and saved straight away has no point on the map yet: look it up first.
+        let where = { birthPlace: cleanPlace(places.birth), stops: cleanStops(places.stops), residence: cleanPlace(places.now) };
+        if (!compact && [where.birthPlace, ...(where.stops || []), where.residence].some(p => p && !hasPoint(p))) {
+          setLocating(true);
+          where = await locate(where).finally(() => setLocating(false));
+        }
         onSubmit({
           ...rest,
+          ...(compact ? {} : where),
           label,
           firstName: first.trim(),
           lastName: last.trim(),
@@ -344,6 +373,29 @@ function PersonForm({
           <label className="check">
             <input type="checkbox" checked={f.deceased} onChange={set('deceased')} /> Osoba nie żyje
           </label>
+          <fieldset className="places-field">
+            <legend>Miejsca zamieszkania</legend>
+            <p className="combo-note subtle">Wpisz miejscowość. Po wyjściu z pola pokażę, gdzie znalazłem ją na mapie.</p>
+            <PlaceField label="Miejsce urodzenia" value={places.birth} onChange={birth => setPlaces(prev => ({ ...prev, birth }))} />
+            {places.stops.map((s, i) => (
+              <div className="stop-row" key={i}>
+                <PlaceField label={`Przystanek ${i + 1}`} value={s} onChange={p => setStop(i, p)} />
+                <div className="stop-tools">
+                  <button type="button" aria-label={`Przystanek ${i + 1}: wcześniej`} title="Przesuń wcześniej" disabled={i === 0} onClick={() => moveStop(i, -1)}>↑</button>
+                  <button type="button" aria-label={`Przystanek ${i + 1}: później`} title="Przesuń później" disabled={i === places.stops.length - 1} onClick={() => moveStop(i, 1)}>↓</button>
+                  <button type="button" aria-label={`Usuń przystanek ${i + 1}`} title="Usuń przystanek" onClick={() => setPlaces(prev => ({ ...prev, stops: prev.stops.filter((_, j) => j !== i) }))}>×</button>
+                </div>
+              </div>
+            ))}
+            <button type="button" className="add-stop" onClick={() => setPlaces(prev => ({ ...prev, stops: [...prev.stops, undefined] }))}>
+              <Icon name="plus" /> Dodaj przystanek po drodze
+            </button>
+            <PlaceField
+              label={f.deceased || f.died ? 'Ostatnie miejsce zamieszkania' : 'Obecne miejsce zamieszkania'}
+              value={places.now}
+              onChange={now => setPlaces(prev => ({ ...prev, now }))}
+            />
+          </fieldset>
           <label>
             Notatki
             <textarea value={f.notes} onChange={set('notes')} rows={3} placeholder="Wspomnienia, miejsca, ciekawostki…" />
@@ -351,10 +403,28 @@ function PersonForm({
         </>
       )}
       <div className="panel-actions">
-        <button type="submit" className="primary" disabled={busy || !joinName(f.first, f.last)}>{submitLabel}</button>
+        <button type="submit" className="primary" disabled={busy || locating || !joinName(f.first, f.last)}>{locating ? 'Szukam miejsc na mapie…' : submitLabel}</button>
         {onCancel && <button type="button" onClick={onCancel}>Anuluj</button>}
       </div>
     </form>
+  );
+}
+
+/** Birth place, stops and current home, in order, as the panel shows them. */
+function PlacesSummary({ person }: { person: Person }) {
+  const steps = routeOf(person);
+  if (!steps.length) return null;
+  return (
+    <div className="places-summary">
+      <h3>Miejsca</h3>
+      <ol>
+        {steps.map((s, i) => (
+          <li key={i}>
+            <span>{s.place.name}</span> <small>{kindLabel(s.kind, person.deceased)}{hasPoint(s.place) ? '' : ' · brak na mapie'}</small>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

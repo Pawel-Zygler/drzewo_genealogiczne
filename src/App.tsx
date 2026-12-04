@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import RelativesTreeViewer from './components/RelativesTreeViewer';
 import ChalkboardTree from './components/ChalkboardTree';
 import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
 import SnapshotPicker, { dayLabel } from './components/SnapshotPicker';
 import TreeHeader from './components/TreeHeader';
+
+// The map brings its own country outlines, so it loads only when opened.
+const MapView = lazy(() => import('./components/MapView'));
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
 // Ids stay as they were (links with ?widok=N keep working); the order is the one shown in the header.
@@ -13,6 +16,7 @@ const VERSIONS = [
   { id: '4', label: 'Wokół osoby', title: 'Jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść' },
   { id: '3', label: 'Rodowód', title: 'Przodkowie jednej osoby, numerowani jak w tablicy rodowodowej' },
   { id: '1', label: 'Klasyczny', title: 'Całe drzewo z portretami' },
+  { id: '5', label: 'Mapa', title: 'Miejsca zamieszkania jednej osoby i droga między nimi' },
 ] as const;
 type Version = (typeof VERSIONS)[number]['id'];
 
@@ -113,6 +117,10 @@ function App() {
           ) : (
             <div className="tree-loading">Wczytywanie…</div>
           )
+        ) : version === '5' ? (
+          <Suspense fallback={<div className="tree-loading">Wczytywanie mapy…</div>}>
+            <MapView key={snapshotDay ?? 'live'} store={viewStore} />
+          </Suspense>
         ) : version === '2' ? (
           <ChalkboardTree key={snapshotDay ?? 'live'} store={viewStore} />
         ) : version === '4' ? (

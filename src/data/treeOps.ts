@@ -1,4 +1,5 @@
 import type { ExtNode } from './familyTree';
+import type { PlaceFields } from './places';
 
 // Pure, immutable operations on the family tree. Every operation keeps the
 // relations symmetric (if A lists B as a child, B lists A as a parent), which
@@ -12,11 +13,11 @@ export type Person = ExtNode & {
   born?: string;
   died?: string;
   notes?: string;
-};
+} & PlaceFields;
 
 export type RelKind = 'parent' | 'child' | 'spouse' | 'sibling';
 
-export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'maidenName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes'>>;
+export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'maidenName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes' | 'birthPlace' | 'stops' | 'residence'>>;
 
 type RelList = 'parents' | 'children' | 'spouses' | 'siblings';
 

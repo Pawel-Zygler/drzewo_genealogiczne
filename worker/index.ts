@@ -71,7 +71,7 @@ let ready: Promise<void> | null = null;
 async function ensureDb(db: D1Database) {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
   const seeded = await db.prepare(`SELECT v FROM meta WHERE k = 'seeded'`).first<{ v: number }>();
-  if (seeded) return;
+  if (seeded) return addExamplePlaces(db);
   const now = new Date().toISOString();
   await db.batch([
     ...seed.people.map(p => db.prepare(`INSERT OR IGNORE INTO people (id, data) VALUES (?, ?)`).bind(p.id, JSON.stringify(p))),
@@ -80,6 +80,27 @@ async function ensureDb(db: D1Database) {
     ),
     db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('version', 1)`),
     db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('seeded', 1)`),
+  ]);
+}
+
+/**
+ * One time only, on a tree seeded before the map existed: gives Paweł the example places from
+ * the seed file (he asked for them), unless places were already typed in for him.
+ */
+export async function addExamplePlaces(db: D1Database) {
+  const done = await db.prepare(`SELECT v FROM meta WHERE k = 'places_example'`).first();
+  if (done) return;
+  const example = (seed.people as Record<string, unknown>[]).find(p => p.id === 'pawel');
+  const row = await db.prepare(`SELECT data FROM people WHERE id = 'pawel'`).first<{ data: string }>();
+  const mark = db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('places_example', 1)`);
+  const person = row ? (JSON.parse(row.data) as Record<string, unknown>) : null;
+  if (!example || !person || person.birthPlace || person.residence || person.stops) return void (await db.batch([mark]));
+  const next = { ...person, birthPlace: example.birthPlace, stops: example.stops, residence: example.residence };
+  await db.batch([
+    db.prepare(`INSERT INTO history (at, kind, before) VALUES (?, 'people', ?)`).bind(new Date().toISOString(), JSON.stringify({ before: [person], put: ['pawel'], remove: [] })),
+    db.prepare(`UPDATE people SET data = ? WHERE id = 'pawel'`).bind(JSON.stringify(next)),
+    bumpVersion(db),
+    mark,
   ]);
 }
 
