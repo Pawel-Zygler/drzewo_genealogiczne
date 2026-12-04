@@ -335,6 +335,12 @@ function PersonForm({
   );
 }
 
+const norm = (t: string) => t.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
+
+/**
+ * Add a relative with one name field: type to find someone already in the tree
+ * and pick them, or keep typing to add a new person with that name.
+ */
 function AddRelationForm({
   person,
   kind,
@@ -350,10 +356,15 @@ function AddRelationForm({
   onSubmit: (target: { existingId?: string; fields?: PersonFields & { label: string; gender: Person['gender'] } }, coParentId?: string) => void;
   onCancel: () => void;
 }) {
-  const [source, setSource] = useState<'new' | 'existing'>('new');
-  const [existingId, setExistingId] = useState('');
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<Person | null>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [gender, setGender] = useState<string>(kind === 'spouse' ? (person.gender === 'male' ? 'female' : 'male') : 'female');
+  const [role, setRole] = useState('');
   const [coParentId, setCoParentId] = useState(person.spouses[0]?.id || '');
   const byId = new Map(nodes.map(n => [n.id, n]));
+  const listId = `rel-options-${kind}`;
 
   const candidates = useMemo(
     () =>
@@ -362,6 +373,20 @@ function AddRelationForm({
         .sort((a, b) => a.label.localeCompare(b.label, 'pl')),
     [nodes, person.id, kind],
   );
+  const matches = useMemo(() => {
+    const q = norm(query.trim());
+    if (!q) return candidates;
+    // Name matches first, then people found only by their description.
+    const byName = candidates.filter(n => norm(n.label).includes(q));
+    const byRole = candidates.filter(n => !byName.includes(n) && norm(n.role || '').includes(q));
+    return [...byName, ...byRole];
+  }, [candidates, query]);
+
+  const pick = (n: Person) => {
+    setPicked(n);
+    setQuery(n.label);
+    setOpen(false);
+  };
 
   const coParentPicker = kind === 'child' && person.spouses.length > 0 && (
     <label>
@@ -375,51 +400,107 @@ function AddRelationForm({
     </label>
   );
 
+  const submit = () => {
+    if (picked) return onSubmit({ existingId: picked.id }, coParentId || undefined);
+    const label = query.trim();
+    if (!label) return;
+    onSubmit({ fields: { label, gender: gender as Person['gender'], role: role.trim() || undefined } as any }, coParentId || undefined);
+  };
+
+  const showList = open && !picked && matches.length > 0;
+
   return (
-    <div className="panel-form">
+    <form
+      className="panel-form"
+      onSubmit={e => {
+        e.preventDefault();
+        submit();
+      }}
+    >
       <h3 style={{ marginTop: 0 }}>Dodaj {KIND_LABEL[kind]} dla: {person.label}</h3>
-      <div className="seg">
-        <button className={source === 'new' ? 'on' : ''} onClick={() => setSource('new')}>Nowa osoba</button>
-        <button className={source === 'existing' ? 'on' : ''} onClick={() => setSource('existing')}>Ktoś już w drzewie</button>
+      {coParentPicker}
+
+      <div className="combo">
+        <label>
+          Imię i nazwisko
+          <input
+            role="combobox"
+            aria-expanded={showList}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={showList ? `${listId}-${active}` : undefined}
+            value={query}
+            autoFocus
+            autoComplete="off"
+            placeholder="Wpisz, aby znaleźć kogoś w drzewie albo dodać nową osobę"
+            onChange={e => {
+              setQuery(e.target.value);
+              setPicked(null);
+              setOpen(true);
+              setActive(0);
+            }}
+            onFocus={() => setOpen(true)}
+            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            onKeyDown={e => {
+              if (!showList) return;
+              if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => Math.min(i + 1, matches.length - 1)); }
+              if (e.key === 'ArrowUp') { e.preventDefault(); setActive(i => Math.max(i - 1, 0)); }
+              if (e.key === 'Enter' && query.trim() && matches[active]) { e.preventDefault(); pick(matches[active]); }
+              if (e.key === 'Escape') setOpen(false);
+            }}
+          />
+        </label>
+        {showList && (
+          <ul className="combo-list" id={listId} role="listbox" aria-label="Osoby już w drzewie">
+            {matches.map((n, i) => (
+              <li
+                key={n.id}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className={i === active ? 'active' : ''}
+                onMouseDown={e => e.preventDefault()}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(n)}
+              >
+                {n.label}{n.role ? ` (${n.role})` : ''}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
-      {source === 'new' ? (
-        <>
-          {coParentPicker}
-          <PersonForm
-            key={kind}
-            compact
-            initial={{ gender: kind === 'spouse' ? (person.gender === 'male' ? 'female' : 'male') as any : 'female' }}
-            submitLabel="Dodaj"
-            busy={busy}
-            onCancel={onCancel}
-            onSubmit={fields => onSubmit({ fields }, coParentId || undefined)}
-          />
-        </>
+      {picked ? (
+        <p className="combo-note">
+          Połączysz z osobą, która już jest w drzewie: <strong>{picked.label}</strong>.{' '}
+          <button type="button" className="link-btn" onClick={() => { setPicked(null); setQuery(''); setOpen(true); }}>Wybierz kogoś innego</button>
+        </p>
       ) : (
-        <form
-          onSubmit={e => {
-            e.preventDefault();
-            if (existingId) onSubmit({ existingId }, coParentId || undefined);
-          }}
-        >
+        <>
+          {query.trim() && (
+            <p className="combo-note">
+              {matches.length ? 'Wybierz kogoś z listy albo dodaj nową osobę o tym imieniu.' : 'Nikt w drzewie nie pasuje. Zostanie dodana nowa osoba.'}
+            </p>
+          )}
           <label>
-            Wybierz osobę
-            <select value={existingId} onChange={e => setExistingId(e.target.value)} required>
-              <option value="">— wybierz —</option>
-              {candidates.map(n => (
-                <option key={n.id} value={n.id}>{n.label}{n.role ? ` (${n.role})` : ''}</option>
-              ))}
+            Płeć
+            <select value={gender} onChange={e => setGender(e.target.value)}>
+              <option value="female">Kobieta</option>
+              <option value="male">Mężczyzna</option>
             </select>
           </label>
-          {coParentPicker}
-          <div className="panel-actions">
-            <button type="submit" className="primary" disabled={busy || !existingId}>Połącz</button>
-            <button type="button" onClick={onCancel}>Anuluj</button>
-          </div>
-        </form>
+          <label>
+            Kim jest (opis)
+            <input value={role} onChange={e => setRole(e.target.value)} placeholder="np. Babcia ze strony mamy" />
+          </label>
+        </>
       )}
-    </div>
+
+      <div className="panel-actions">
+        <button type="submit" className="primary" disabled={busy || (!picked && !query.trim())}>{picked ? 'Połącz' : 'Dodaj'}</button>
+        <button type="button" onClick={onCancel}>Anuluj</button>
+      </div>
+    </form>
   );
 }
 

@@ -1098,3 +1098,121 @@ body {
   .header-stats { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; max-width: 100%; gap: 4px 16px; font-size: 0.9rem; scrollbar-width: none; }
   .app-container .version-switch { align-self: stretch; }
 }
+
+/* Keep the header inside the screen: the one-line stats row scrolls on its own instead of widening the page. */
+.app-container .header-text { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .app-container .header { align-items: stretch; }
+}
+
+/* Adding a relative: one name field that also finds people already in the tree */
+.combo { position: relative; display: flex; flex-direction: column; }
+.combo-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--paper, #fff);
+  border: 1px solid var(--rule, #cbd5e1);
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(30, 41, 64, 0.14);
+  z-index: 5;
+}
+.combo-list li { padding: 7px 10px; border-radius: 4px; cursor: pointer; color: var(--ink, #0f172a); }
+.combo-list li.active { background: var(--linen, #f1f5f9); }
+.combo-note { margin: 0; font-size: 14px; color: var(--muted, #64748b); }
+.combo-note strong { color: var(--ink, #0f172a); }
+
+/* ---------- Phone: a compact top so the tree starts on the first screen ---------- */
+@media (max-width: 640px) {
+  .app-container .header { padding: 10px 16px 8px; gap: 8px; }
+  .app-container .header h1 { font-size: 1.3rem; }
+  .app-container .header .header-about { margin-top: 2px; font-size: 0.85rem; line-height: 1.3; }
+  .header-hint { display: none; }
+
+  /* The four main numbers as small tiles, one row; the longer facts stay on desktop. */
+  .header-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .header-stats li {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 4px 6px 5px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+  }
+  .header-stats strong { font-size: 1.15rem; line-height: 1.1; }
+  .header-stats li.extra { display: none; }
+
+  .app-container .version-switch { padding: 3px; }
+  .app-container .version-switch button { font-size: 13.5px; padding: 5px 2px; }
+
+  /* Toolbar: one row with the main choice and "Dodaj osobę"; zoom floats over the tree. */
+  .app-container .alt-toolbar { padding: 6px 16px; gap: 6px 8px; flex-wrap: nowrap; font-size: 14px; }
+  .app-container .alt-toolbar .alt-field > span:first-child:not(.alt-seg) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .app-container .alt-field { flex: 1 1 auto; min-width: 0; }
+  .app-container .alt-field select { width: 100%; max-width: none; padding: 6px 8px; }
+  .app-container .alt-toolbar > button,
+  .app-container .alt-toolbar .ff-add { flex: none; padding: 6px 10px; }
+  .app-container .store-badge { font-size: 12px; flex: none; }
+  .app-container .alt-zoom {
+    position: absolute;
+    right: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+  }
+  .app-container .alt-zoom span { display: none; }
+  .app-container .alt-zoom button {
+    width: 40px; height: 40px; padding: 0; font-size: 20px; border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(30, 41, 64, 0.18);
+  }
+  .app-container .alt-zoom button:last-child { font-size: 0; }
+  .app-container .alt-zoom button:last-child::before { content: '⤢'; font-size: 18px; }
+
+  /* Classic view: the family buttons scroll sideways in one line. */
+  .app-container .classic .alt-field { flex-wrap: nowrap; }
+  .app-container .classic .alt-seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  .app-container .classic .alt-toolbar .alt-seg button { flex: none; padding: 6px 10px; }
+
+  /* "Wokół osoby": search and the add button side by side. */
+  .ff .ff-toolbar { flex-wrap: nowrap; }
+  .ff-search { flex: 1 1 auto; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .app-container .alt-zoom button:nth-of-type(2) { order: -1; }
+  .app-container .classic .alt-seg { min-width: 0; }
+}
+@media (max-width: 640px) {
+  /* Rodowód: person and generations on one line would not fit next to "Dodaj osobę". */
+  .app-container .pedigree .alt-toolbar { flex-wrap: wrap; }
+  .app-container .pedigree .alt-field:has(.alt-seg) { flex: none; }
+  .app-container .pedigree .alt-field select { width: auto; flex: 1 1 auto; }
+  .app-container .pedigree .alt-field:first-child { flex: 1 1 60%; }
+
+  /* Stats tiles a little tighter. */
+  .header-stats li { padding: 3px 7px 4px; }
+
+  /* "Wokół osoby": a smaller centre card so the relatives show up sooner. */
+  .ff-focus { padding: 16px 16px 14px; }
+  .ff-focus img { width: 64px; height: 64px; }
+  .ff-focus h2 { margin-top: 8px; font-size: 1.45rem; }
+  .ff-role { font-size: 1rem; }
+  .ff-edit { margin-top: 10px; }
+}

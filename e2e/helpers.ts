@@ -125,8 +125,10 @@ export class View {
   /** Connect someone who is already in the tree. */
   async linkExisting(kind: Kind, option: string, coParent?: string) {
     await this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true }).click();
-    await this.panel.getByRole('button', { name: 'Ktoś już w drzewie' }).click();
-    await this.panel.getByLabel('Wybierz osobę').selectOption({ label: option });
+    const box = this.panel.getByRole('combobox', { name: 'Imię i nazwisko' });
+    await box.fill(option.replace(/ \(.*$/, ''));
+    await this.panel.getByRole('option', { name: option, exact: true }).click();
+    await expect(this.panel.getByRole('button', { name: 'Połącz' })).toBeVisible();
     if (coParent !== undefined) await this.panel.getByLabel('Drugi rodzic').selectOption({ label: coParent });
     await this.panel.getByRole('button', { name: 'Połącz' }).click();
     await expect(this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true })).toBeVisible();
@@ -135,10 +137,11 @@ export class View {
   /** Options offered when connecting someone already in the tree. */
   async existingCandidates(kind: Kind) {
     await this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true }).click();
-    await this.panel.getByRole('button', { name: 'Ktoś już w drzewie' }).click();
-    const opts = await this.panel.getByLabel('Wybierz osobę').locator('option').allTextContents();
+    await this.panel.getByRole('combobox', { name: 'Imię i nazwisko' }).focus();
+    const list = this.panel.getByRole('listbox', { name: 'Osoby już w drzewie' });
+    const opts = (await list.count()) ? await list.getByRole('option').allTextContents() : [];
     await this.panel.getByRole('button', { name: 'Anuluj' }).click();
-    return opts.filter(o => !o.startsWith('—'));
+    return opts;
   }
 
   async unlink(kind: Kind, label: string) {
