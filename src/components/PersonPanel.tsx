@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { formatDate, parseDate } from '../data/dates';
 import {
   addPerson,
   addRelation,
@@ -92,7 +93,9 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
 
   return (
     <aside className="person-panel" aria-label="Szczegóły osoby">
-      <button className="panel-close" onClick={() => onSelect(null)} aria-label="Zamknij">×</button>
+      <div className="panel-close-bar">
+        <button className="panel-close" onClick={() => onSelect(null)} aria-label="Zamknij">×</button>
+      </div>
 
       {person ? (
         <div className="panel-head">
@@ -110,7 +113,7 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
             <h2>{person.label}</h2>
             {person.role && <div className="muted">{person.role}</div>}
             {(person.born || person.died) && (
-              <div className="muted">{[person.born && `ur. ${person.born}`, person.died && `zm. ${person.died}`].filter(Boolean).join(' · ')}</div>
+              <div className="muted">{[person.born && `ur. ${formatDate(person.born)}`, person.died && `zm. ${formatDate(person.died)}`].filter(Boolean).join(' · ')}</div>
             )}
             {photos[person.id] && !readOnly && (
               <button className="link-btn" onClick={() => run(() => store.setPhoto(person.id, null))}>Usuń zdjęcie</button>
@@ -308,16 +311,8 @@ function PersonForm({
       </label>
       {!compact && (
         <>
-          <div className="row">
-            <label>
-              Urodzenie
-              <input value={f.born} onChange={set('born')} placeholder="rok lub data" />
-            </label>
-            <label>
-              Śmierć
-              <input value={f.died} onChange={set('died')} placeholder="rok lub data" />
-            </label>
-          </div>
+          <DateField label="Urodzenie" value={f.born} onChange={born => setF(prev => ({ ...prev, born }))} />
+          <DateField label="Śmierć" value={f.died} onChange={died => setF(prev => ({ ...prev, died }))} />
           <label className="check">
             <input type="checkbox" checked={f.deceased} onChange={set('deceased')} /> Osoba nie żyje
           </label>
@@ -524,4 +519,29 @@ function resizeImage(file: File, size: number): Promise<string> {
     };
     img.src = url;
   });
+}
+
+/**
+ * A birth or death date picked from the calendar, so dates are always stored the same way (ISO).
+ * An older entry written by hand (a year alone, words, Roman numerals) stays as it is until a date is picked.
+ */
+function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const parsed = parseDate(value);
+  const iso = parsed?.kind === 'date' ? parsed.value : '';
+  const legacy = value.trim() !== '' && !iso;
+  const today = new Date().toISOString().slice(0, 10);
+  const id = useId();
+
+  return (
+    <div className="date-field">
+      <label htmlFor={id}>{label}</label>
+      <span className="date-input">
+        <input id={id} type="date" min="1000-01-01" max={today} value={iso} onChange={e => onChange(e.target.value)} />
+        {value && (
+          <button type="button" className="link-btn" onClick={() => onChange('')}>Wyczyść</button>
+        )}
+      </span>
+      {legacy && <p className="date-legacy">Wcześniej wpisano: „{value}”. Wybierz datę z kalendarza, aby to zastąpić.</p>}
+    </div>
+  );
 }

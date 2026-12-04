@@ -1,3 +1,4 @@
+import { formatDate } from './dates';
 import { useEffect, useMemo, useState } from 'react';
 import type { Person } from './treeOps';
 import type { Photos, TreeStore } from './store';
@@ -33,8 +34,10 @@ export function useTree(store: TreeStore) {
 
 /** "1916 – 1990", "ur. 1916", "† 1990" or '' from the optional date fields. */
 export function lifeSpan(p: Pick<Person, 'born' | 'died'>): string {
-  if (p.born && p.died) return `${p.born} – ${p.died}`;
-  if (p.born) return `ur. ${p.born}`;
-  if (p.died) return `† ${p.died}`;
+  const born = formatDate(p.born);
+  const died = formatDate(p.died);
+  if (born && died) return `${born} – ${died}`;
+  if (born) return `ur. ${born}`;
+  if (died) return `† ${died}`;
   return '';
 }

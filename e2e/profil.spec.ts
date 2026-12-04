@@ -9,25 +9,25 @@ test.describe('Wokół osoby: profil', () => {
     await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
     await v.panel.getByLabel('Imię i nazwisko').fill('Anna Kowalska z d. Nowak');
     await v.panel.getByLabel('Kim jest (opis)').fill('Babcia ze strony mamy');
-    await v.panel.getByLabel('Urodzenie').fill('1931');
-    await v.panel.getByLabel('Śmierć').fill('2010');
+    await v.panel.getByLabel('Urodzenie', { exact: true }).fill('1931-03-14');
+    await v.panel.getByLabel('Śmierć', { exact: true }).fill('2010-11-02');
     await v.panel.getByLabel('Notatki').fill('Piekła najlepszy sernik.');
     await v.panel.getByRole('button', { name: 'Zapisz' }).click();
 
     await expect(v.panel.getByRole('heading', { name: 'Anna Kowalska z d. Nowak' })).toBeVisible();
-    await expect(v.panel.getByText('ur. 1931 · zm. 2010')).toBeVisible();
+    await expect(v.panel.getByText('ur. 14 marca 1931 · zm. 2 listopada 2010')).toBeVisible();
     await v.closePanel();
 
     // A date of death marks the person as deceased.
     await expect(v.focusName).toHaveText('Anna Kowalska z d. Nowak †');
     await expect(v.focus).toContainText('Babcia ze strony mamy');
-    await expect(v.focus).toContainText('1931 – 2010');
+    await expect(v.focus).toContainText('14 marca 1931 – 2 listopada 2010');
     await expect(v.focus).toContainText('Piekła najlepszy sernik.');
 
     await page.reload();
     await expect(v.focusName).toHaveText('Anna Kowalska z d. Nowak †');
     await v.goTo('mąż', 'Jan Kowalski (Ty)');
-    await expect(v.card('żona', 'Anna Kowalska z d. Nowak')).toContainText('1931 – 2010');
+    await expect(v.card('żona', 'Anna Kowalska z d. Nowak')).toContainText('14 marca 1931 – 2 listopada 2010');
   });
 
   test('wyczyszczenie pól i zmiana płci', async ({ page }) => {
@@ -85,7 +85,7 @@ test.describe('Wokół osoby: dodanie osoby', () => {
     await expect(v.panel.getByRole('heading', { name: 'Nowa osoba' })).toBeVisible();
     await v.panel.getByLabel('Imię i nazwisko').fill('Stefan Nowak');
     await v.panel.getByLabel('Płeć').selectOption('Mężczyzna');
-    await v.panel.getByLabel('Urodzenie').fill('1990');
+    await v.panel.getByLabel('Urodzenie', { exact: true }).fill('1990-06-01');
     await v.panel.getByRole('button', { name: 'Dodaj osobę' }).click();
 
     // The panel switches to the new person, ready to add relatives.
@@ -94,7 +94,7 @@ test.describe('Wokół osoby: dodanie osoby', () => {
     await v.panel.getByRole('button', { name: 'Pokaż drzewo tej osoby' }).click();
     await expect(v.panel).toBeHidden();
     await expect(v.focusName).toHaveText('Stefan Nowak');
-    await expect(v.focus).toContainText('ur. 1990');
+    await expect(v.focus).toContainText('ur. 1 czerwca 1990');
     await expect(page.getByText('Ta osoba nie ma jeszcze w drzewie żadnych krewnych.')).toBeVisible();
 
     await page.reload();

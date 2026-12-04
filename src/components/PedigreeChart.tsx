@@ -8,6 +8,7 @@ import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
+import { formatDate } from '../data/dates';
 
 const BOX_W = 236;
 const BOX_H = 98;
@@ -123,8 +124,8 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           <span>{p.label}{p.deceased && !p.label.includes('†') ? ' †' : ''}</span>
         </span>
         <span className="ped-body">
-          <Row k="ur." v={p.born} />
-          <Row k="zm." v={p.died} />
+          <Row k="ur." v={formatDate(p.born)} />
+          <Row k="zm." v={formatDate(p.died)} />
           {p.role && <span className="ped-note">{p.role}</span>}
         </span>
       </button>
