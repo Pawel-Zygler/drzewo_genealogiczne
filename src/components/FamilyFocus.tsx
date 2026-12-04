@@ -203,6 +203,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
           store={store}
           onSelect={id => setPanelId(id === null ? undefined : id)}
           onFocus={id => go(id, 'jump')}
+          canFocus={panelId !== activeId}
           onError={setError}
         />
       )}

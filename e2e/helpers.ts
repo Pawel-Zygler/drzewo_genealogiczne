@@ -49,7 +49,7 @@ export async function openView(page: Page, family?: SeedPerson[]) {
 
 export const focusCard = (page: Page) => page.locator('article.ff-focus');
 
-export const KIND_BUTTON = { parent: '+ Rodzica', spouse: '+ Małżonka', child: '+ Dziecko', sibling: '+ Rodzeństwo' } as const;
+export const KIND_BUTTON = { parent: 'Dodaj rodzica', spouse: 'Dodaj małżonka', child: 'Dodaj dziecko', sibling: 'Dodaj rodzeństwo' } as const;
 export const BAND = { parent: 'Rodzice', spouse: 'Małżonkowie', child: 'Dzieci', sibling: 'Rodzeństwo' } as const;
 export const PANEL_GROUP = { parent: 'Rodzice', spouse: 'Małżonkowie', child: 'Dzieci', sibling: 'Rodzeństwo' } as const;
 export type Kind = keyof typeof KIND_BUTTON;
