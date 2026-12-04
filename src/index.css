@@ -177,6 +177,11 @@ body {
   align-items: center;
   margin-bottom: 14px;
 }
+.panel-head .maiden {
+  margin: -2px 0 4px;
+  font-style: italic;
+  color: var(--ink, #334155);
+}
 
 .person-panel .panel-avatar {
   position: relative;
