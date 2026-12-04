@@ -58,10 +58,12 @@ export function buildJourney(steps: RouteStep[]): Journey {
     t += seconds;
   };
   if (points.length > 1) {
-    add('intro', 0, 1.4);
+    add('intro', 0, 1.0);
     for (let i = 0; i < points.length - 1; i++) {
       add('travel', i, legSeconds(distanceKm(points[i].step.place, points[i + 1].step.place)));
-      add(i === points.length - 2 ? 'outro' : 'rest', i, i === points.length - 2 ? 1.8 : 0.8);
+      if (i === points.length - 2) add('outro', i, 1.8);
+      // A longer pause when the picture has to widen or narrow a lot (leaving or entering Poland).
+      else add('rest', i, sameBox(legBox({ points }, i), legBox({ points }, i + 1)) ? 0.7 : 1.7);
     }
   }
   return { points, overview, phases, duration: t };
@@ -78,7 +80,27 @@ export type Moment = {
   done: boolean;
 };
 
-const legBox = (j: Journey, leg: number) => boxAround([j.points[leg], j.points[leg + 1]], 0.35);
+/** The whole of Poland, with a little air around it. */
+export const POLAND: Box = (() => {
+  const nw = project(13.6, 55.05);
+  const se = project(24.65, 48.8);
+  return { cx: (nw.x + se.x) / 2, cy: (nw.y + se.y) / 2, w: se.x - nw.x, h: se.y - nw.y };
+})();
+
+const inside = (p: XY, b: Box) => Math.abs(p.x - b.cx) <= b.w / 2 && Math.abs(p.y - b.cy) <= b.h / 2;
+
+/**
+ * What the camera shows on one stretch of road: the whole of Poland while the road stays in
+ * Poland, and a wider picture (as much of Europe as it takes) once it leads abroad.
+ */
+const sameBox = (a: Box, b: Box) => a.cx === b.cx && a.cy === b.cy && a.w === b.w && a.h === b.h;
+
+export function legBox(j: Pick<Journey, 'points'>, leg: number): Box {
+  const a = j.points[leg];
+  const b = j.points[leg + 1];
+  if (inside(a, POLAND) && inside(b, POLAND)) return POLAND;
+  return boxAround([a, b], 0.35);
+}
 
 /** The state of the trip `t` seconds after the start. */
 export function momentAt(j: Journey, t: number): Moment {
@@ -93,7 +115,8 @@ export function momentAt(j: Journey, t: number): Moment {
   const b = pts[ph.leg + 1];
   switch (ph.kind) {
     case 'intro':
-      return { at: a, box: mixBox(j.overview, legBox(j, 0), k), reached: 0, heading: null, done: false };
+      // The trip opens on the first stretch (Poland, for a road that starts there) and waits a moment.
+      return { at: a, box: legBox(j, 0), reached: 0, heading: null, done: false };
     case 'travel':
       return { at: { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) }, box: legBox(j, ph.leg), reached: ph.leg, heading: ph.leg + 1, done: false };
     case 'rest':

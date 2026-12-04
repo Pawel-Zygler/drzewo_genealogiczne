@@ -5,21 +5,21 @@ import { KOWALSCY, seed, type SeedPerson } from './helpers';
 // The place search (OpenStreetMap) is answered by the test, so nothing leaves the machine.
 
 const ROAD = {
-  birthPlace: { name: 'Lipowiec', lat: 53.4686, lon: 21.1283 },
+  birthPlace: { name: 'Lipowiec', lat: 53.4632, lon: 21.1369 },
   stops: [
     { name: 'Szczytno', lat: 53.5626, lon: 20.9875 },
     { name: 'Londyn', lat: 51.5074, lon: -0.1278 },
   ],
-  residence: { name: 'Opacz', lat: 52.1778, lon: 20.8947 },
+  residence: { name: 'Opacz', lat: 52.1044, lon: 21.1666 },
 };
 const FAMILY = KOWALSCY.map(p => (p.id === 'jan' ? ({ ...p, ...ROAD } as SeedPerson) : p));
 
 const FOUND: Record<string, unknown[]> = {
   Lipowiec: [
-    { name: 'Lipowiec', lat: '53.4686', lon: '21.1283', address: { municipality: 'gmina Szczytno', county: 'powiat szczycieński', state: 'województwo warmińsko-mazurskie', country_code: 'pl' } },
+    { name: 'Lipowiec', lat: '53.4632', lon: '21.1369', address: { municipality: 'gmina Szczytno', county: 'powiat szczycieński', state: 'województwo warmińsko-mazurskie', country_code: 'pl' } },
     { name: 'Lipowiec', lat: '50.60', lon: '22.85', address: { county: 'powiat zamojski', state: 'województwo lubelskie', country_code: 'pl' } },
   ],
-  Opacz: [{ name: 'Opacz-Kolonia', lat: '52.1778', lon: '20.8947', address: { municipality: 'gmina Michałowice', county: 'powiat pruszkowski', country_code: 'pl' } }],
+  Opacz: [{ name: 'Opacz', lat: '52.1044', lon: '21.1666', address: { municipality: 'gmina Konstancin-Jeziorna', county: 'powiat piaseczyński', country_code: 'pl' } }],
 };
 
 async function mockSearch(page: Page) {
@@ -115,9 +115,9 @@ test('osoba bez miejsc: zachęta do wpisania, potem droga na mapie', async ({ pa
   await expect(page.locator('.map-mark')).toHaveCount(3);
 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('drzewo.nodes.v1')!).find((p: { id: string }) => p.id === 'jan'));
-  expect(saved.birthPlace).toEqual({ name: 'Lipowiec', lat: 53.4686, lon: 21.1283 });
+  expect(saved.birthPlace).toEqual({ name: 'Lipowiec', lat: 53.4632, lon: 21.1369 });
   expect(saved.stops).toEqual([{ name: 'Londyn', lat: 51.5074, lon: -0.1278 }, { name: 'Wieś Której Nie Ma' }]);
-  expect(saved.residence).toEqual({ name: 'Opacz', lat: 52.1778, lon: 20.8947 });
+  expect(saved.residence).toEqual({ name: 'Opacz', lat: 52.1044, lon: 21.1666 });
   // One question per name, none per keystroke.
   expect(asked.filter(q => q === 'Lipowiec')).toHaveLength(1);
 });

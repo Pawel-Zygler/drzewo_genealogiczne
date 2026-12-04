@@ -23,7 +23,7 @@ export const nodes: (ExtNode & PlaceFields)[] = [
     siblings: [],
     spouses: [rel('gosia', 'married')],
     // An example for the map view: where Paweł was born, lived along the way and lives now.
-    birthPlace: { name: 'Lipowiec', lat: 53.4686, lon: 21.1283 },
+    birthPlace: { name: 'Lipowiec', lat: 53.4632, lon: 21.1369 },
     stops: [
       { name: 'Szczytno', lat: 53.5626, lon: 20.9875 },
       { name: 'Olsztyn', lat: 53.7784, lon: 20.4801 },
@@ -31,7 +31,7 @@ export const nodes: (ExtNode & PlaceFields)[] = [
       { name: 'Londyn', lat: 51.5074, lon: -0.1278 },
       { name: 'Warszawa', lat: 52.2297, lon: 21.0122 },
     ],
-    residence: { name: 'Opacz', lat: 52.1778, lon: 20.8947 },
+    residence: { name: 'Opacz', lat: 52.1044, lon: 21.1666 },
   },
   {
     id: 'tosia',
