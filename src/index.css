@@ -1186,9 +1186,10 @@ body {
   .app-container .alt-zoom button:last-child { font-size: 0; }
   .app-container .alt-zoom button:last-child::before { content: '⤢'; font-size: 18px; }
 
-  /* Classic view: the family buttons scroll sideways in one line. */
-  .app-container .classic .alt-field { flex-wrap: nowrap; }
-  .app-container .classic .alt-seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  /* Classic view: the family buttons and "Dodaj osobę" wrap together, so none is cut off or covered. */
+  .app-container .classic .alt-toolbar { flex-wrap: wrap; }
+  .app-container .classic .alt-field,
+  .app-container .classic .alt-seg { display: contents; }
   .app-container .classic .alt-toolbar .alt-seg button { flex: none; padding: 6px 10px; }
 
   /* "Wokół osoby": search and the add button side by side. */
