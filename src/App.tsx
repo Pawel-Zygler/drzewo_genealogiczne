@@ -81,6 +81,7 @@ function App() {
     <div className={`app-container v${version}`}>
       <header className="header">
         <TreeHeader store={viewStore} />
+        <p className="row-hint">Widok drzewa</p>
         <nav className="version-switch" aria-label="Wersja widoku">
           {VERSIONS.map(v => (
             <button

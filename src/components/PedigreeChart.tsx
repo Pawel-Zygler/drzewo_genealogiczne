@@ -7,6 +7,7 @@ import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
+import Icon from './Icon';
 
 const BOX_W = 236;
 const BOX_H = 98;
@@ -53,6 +54,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
 
   const toolbar = (
     <>
+      <p className="row-hint">Wybierz osobę i pokolenia albo dodaj osobę</p>
       <label className="alt-field">
         <span>Osoba:</span>
         <select value={activeRoot || ''} onChange={e => setRootId(e.target.value)}>
@@ -69,7 +71,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           ))}
         </span>
       </span>
-      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}>Dodaj osobę</button>}
+      {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}><Icon name="plus" /> Dodaj osobę</button>}
       <StoreBadge store={store} />
     </>
   );
