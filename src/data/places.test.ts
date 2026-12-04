@@ -63,10 +63,10 @@ describe('finding a place by name', () => {
   it('puts Polish places first and describes them by gmina, powiat and województwo', async () => {
     const fetcher = answer([
       row('Lipovec', 49.2, 18.7, { country: 'Słowacja', country_code: 'sk' }),
-      row('Lipowiec', 53.4686, 21.1283, { municipality: 'gmina Szczytno', county: 'powiat szczycieński', state: 'województwo warmińsko-mazurskie', country: 'Polska', country_code: 'pl' }),
+      row('Lipowiec', 53.4632, 21.1369, { municipality: 'gmina Szczytno', county: 'powiat szczycieński', state: 'województwo warmińsko-mazurskie', country: 'Polska', country_code: 'pl' }),
     ]);
     const hits = await findPlaces('Lipowiec test 1', fetcher);
-    expect(hits[0]).toMatchObject({ name: 'Lipowiec', lat: 53.4686, detail: 'gmina Szczytno, powiat szczycieński, woj. warmińsko-mazurskie' });
+    expect(hits[0]).toMatchObject({ name: 'Lipowiec', lat: 53.4632, detail: 'gmina Szczytno, powiat szczycieński, woj. warmińsko-mazurskie' });
     expect(hits[1].detail).toBe('Słowacja');
   });
 
@@ -92,10 +92,10 @@ describe('finding a place by name', () => {
   });
 
   it('locate() fills in missing points and keeps the ones already chosen', async () => {
-    const fetcher = answer([row('Opacz-Kolonia', 52.1778, 20.8947, { country_code: 'pl' })]);
+    const fetcher = answer([row('Opacz', 52.1044, 21.1666, { country_code: 'pl' })]);
     const out = await locate({ birthPlace: { name: 'Olsztyn', lat: 1, lon: 2 }, stops: [{ name: 'Opacz locate' }], residence: { name: '' } }, fetcher);
     expect(out.birthPlace).toEqual({ name: 'Olsztyn', lat: 1, lon: 2 });
-    expect(out.stops).toEqual([{ name: 'Opacz locate', lat: 52.1778, lon: 20.8947 }]);
+    expect(out.stops).toEqual([{ name: 'Opacz locate', lat: 52.1044, lon: 21.1666 }]);
     expect(out.residence).toBeUndefined();
   });
 });

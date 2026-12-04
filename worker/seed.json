@@ -1076,8 +1076,8 @@
   {
    "birthPlace": {
     "name": "Lipowiec",
-    "lat": 53.4686,
-    "lon": 21.1283
+    "lat": 53.4632,
+    "lon": 21.1369
    },
    "branch": "zygler",
    "children": [
@@ -1096,8 +1096,8 @@
    "parents": [],
    "residence": {
     "name": "Opacz",
-    "lat": 52.1778,
-    "lon": 20.8947
+    "lat": 52.1044,
+    "lon": 21.1666
    },
    "role": "Mąż Gosi",
    "siblings": [],

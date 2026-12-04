@@ -184,7 +184,7 @@ export default function MapView({ store }: { store: TreeStore }) {
     }
     const taken: Rect[] = marks.map(m => ({ x: sx(m.x) - 8, y: sy(m.y) - 8, w: 16, h: 16 }));
     // Standing still, the portrait above the dot also takes room.
-    const face: Rect | null = moment.heading === null ? { x: sx(moment.at.x) - 20, y: sy(moment.at.y) - 56, w: 40, h: 50 } : null;
+    const face: Rect | null = moment.heading === null ? { x: sx(moment.at.x) - 25, y: sy(moment.at.y) - 66, w: 50, h: 60 } : null;
     const placed: { m: (typeof marks)[number]; x: number; y: number; anchor: 'start' | 'end' | 'middle'; rect: Rect }[] = [];
     for (const m of order) {
       const text = `${m.indexes.map(i => i + 1).join(', ')}. ${m.name}`;
@@ -310,10 +310,10 @@ export default function MapView({ store }: { store: TreeStore }) {
             <g className={`map-traveller${playing ? ' moving' : ''}`} transform={`translate(${dotX} ${dotY})`} data-testid="podroznik">
               <circle className="pulse" r="11" />
               <circle className="dot" r="5" />
-              <line y1="-6" y2="-20" />
-              <clipPath id="map-face"><circle cy="-36" r="16" /></clipPath>
-              <circle className="ring" cy="-36" r="18" />
-              <image href={photos[person.id] || avatarUrl(person)} x="-16" y="-52" width="32" height="32" clipPath="url(#map-face)" preserveAspectRatio="xMidYMid slice" />
+              <line y1="-6" y2="-18" />
+              <clipPath id="map-face"><circle cy="-40" r="21" /></clipPath>
+              <circle className="ring" cy="-40" r="23" />
+              <image href={photos[person.id] || avatarUrl(person)} x="-21" y="-61" width="42" height="42" clipPath="url(#map-face)" preserveAspectRatio="xMidYMid slice" />
             </g>
           )}
         </svg>
