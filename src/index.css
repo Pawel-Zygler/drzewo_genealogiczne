@@ -1061,3 +1061,26 @@ body {
 @media (max-width: 640px) {
   .app-container .header { align-items: stretch; }
 }
+
+/* Adding a relative: one name field that also finds people already in the tree */
+.combo { position: relative; display: flex; flex-direction: column; }
+.combo-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--paper, #fff);
+  border: 1px solid var(--rule, #cbd5e1);
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(30, 41, 64, 0.14);
+  z-index: 5;
+}
+.combo-list li { padding: 7px 10px; border-radius: 4px; cursor: pointer; color: var(--ink, #0f172a); }
+.combo-list li.active { background: var(--linen, #f1f5f9); }
+.combo-note { margin: 0; font-size: 14px; color: var(--muted, #64748b); }
+.combo-note strong { color: var(--ink, #0f172a); }

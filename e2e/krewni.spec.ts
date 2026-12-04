@@ -90,3 +90,49 @@ test('małżonek domyślnie dostaje przeciwną płeć', async ({ page }) => {
   await v.panel.getByRole('button', { name: 'Dodaj małżonka' }).click();
   await expect(v.panel.getByLabel('Płeć')).toHaveValue('male');
 });
+
+test.describe('jedno pole do dodawania krewnego', () => {
+  const family = [...KOWALSCY, { id: 'marta', label: 'Marta Sama', gender: 'female' as const, role: 'Sąsiadka' }];
+
+  test('wpisanie imienia podpowiada osoby z drzewa, także bez polskich znaków', async ({ page }) => {
+    const v = await openZenon(page, family);
+    await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
+    await v.panel.getByRole('combobox', { name: 'Imię i nazwisko' }).fill('sasiad');
+    await expect(v.panel.getByRole('listbox', { name: 'Osoby już w drzewie' }).getByRole('option')).toHaveText(['Marta Sama (Sąsiadka)']);
+    await expect(v.panel.getByRole('button', { name: 'Dodaj', exact: true })).toBeVisible();
+  });
+
+  test('wybór z listy klawiaturą łączy z istniejącą osobą, bez dodawania nowej', async ({ page }) => {
+    const v = await openZenon(page, family);
+    await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
+    const box = v.panel.getByRole('combobox', { name: 'Imię i nazwisko' });
+    await box.fill('Marta');
+    await box.press('Enter');
+    await expect(v.panel.getByText('Połączysz z osobą, która już jest w drzewie')).toBeVisible();
+    await expect(v.panel.getByLabel('Płeć')).toHaveCount(0);
+    await v.panel.getByRole('button', { name: 'Połącz' }).click();
+    await expect(v.panelList('sibling')).toHaveText(['Marta SamaOdłącz']);
+    expect((await v.saved()).nodes!).toHaveLength(family.length);
+  });
+
+  test('gdy nikt nie pasuje, wpisane imię dodaje nową osobę', async ({ page }) => {
+    const v = await openZenon(page, family);
+    await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
+    await v.panel.getByRole('combobox', { name: 'Imię i nazwisko' }).fill('Ktoś Zupełnie Nowy');
+    await expect(v.panel.getByText('Nikt w drzewie nie pasuje. Zostanie dodana nowa osoba.')).toBeVisible();
+    await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
+    await expect(v.panelList('sibling')).toHaveText(['Ktoś Zupełnie NowyOdłącz']);
+    expect((await v.saved()).nodes!).toHaveLength(family.length + 1);
+  });
+
+  test('„Wybierz kogoś innego” cofa wybór i pozwala wpisać kogoś innego', async ({ page }) => {
+    const v = await openZenon(page, family);
+    await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
+    const box = v.panel.getByRole('combobox', { name: 'Imię i nazwisko' });
+    await box.fill('Marta');
+    await v.panel.getByRole('option', { name: 'Marta Sama (Sąsiadka)' }).click();
+    await v.panel.getByRole('button', { name: 'Wybierz kogoś innego' }).click();
+    await expect(box).toHaveValue('');
+    await expect(v.panel.getByRole('button', { name: 'Dodaj', exact: true })).toBeDisabled();
+  });
+});
