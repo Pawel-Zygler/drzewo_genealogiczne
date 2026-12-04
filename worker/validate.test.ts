@@ -17,6 +17,16 @@ describe('checkPerson', () => {
     expect(checkPerson({ ...person, notes: 'x'.repeat(30000) })).toMatch(/tekstu/);
     expect(checkPerson(null)).not.toBeNull();
   });
+  it('accepts places with or without a point on the map and rejects broken ones', () => {
+    const olsztyn = { name: 'Olsztyn', lat: 53.78, lon: 20.48 };
+    expect(checkPerson({ ...person, birthPlace: { name: 'Gdzieś na Mazurach' }, stops: [olsztyn, { name: 'Londyn', lat: 51.5, lon: -0.13 }], residence: olsztyn })).toBeNull();
+    expect(checkPerson({ ...person, birthPlace: 'Olsztyn' })).toMatch(/miejsce/);
+    expect(checkPerson({ ...person, residence: { name: '' } })).toMatch(/miejsce/);
+    expect(checkPerson({ ...person, residence: { name: 'X', lat: 123, lon: 20 } })).toMatch(/miejsce/);
+    expect(checkPerson({ ...person, residence: { name: 'X', lat: 50 } })).toMatch(/miejsce/);
+    expect(checkPerson({ ...person, stops: olsztyn })).toMatch(/przystanków/);
+    expect(checkPerson({ ...person, stops: Array(41).fill(olsztyn) })).toMatch(/przystanków/);
+  });
 });
 
 describe('checkPhoto', () => {

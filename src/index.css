@@ -1299,3 +1299,95 @@ body {
 .ff-maiden { display: block; font-family: var(--serif); font-style: italic; font-size: 0.9rem; line-height: 1.2; color: var(--ink); }
 .ff-focus p.ff-maiden { margin: -4px 0 6px; font-size: 1.05rem; }
 .ped-maiden { display: block; font-family: var(--serif); font-style: italic; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Places in the person panel ---------- */
+
+.app-container .places-field { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.app-container .places-field legend { font-size: 14px; color: var(--muted); font-weight: 500; padding: 0 6px; }
+.app-container .places-field .combo-note { margin: 0; }
+.place-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.app-container .place-field label { font-size: 14px; }
+/* The line is always there, so the fields below do not jump when a place is found. */
+.place-status { font-size: 13px; line-height: 18px; color: var(--muted); min-height: 18px; }
+.place-status .ok::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--thread); margin-right: 6px; vertical-align: 1px; }
+.place-status .warn { color: #8a5a12; }
+.app-container .person-panel .place-status .link-btn { font-size: 13px; padding: 0; }
+.stop-row { display: flex; align-items: flex-start; gap: 6px; }
+.stop-tools { display: flex; gap: 3px; margin-top: 23px; }
+.app-container .person-panel .stop-tools button { width: 30px; height: 34px; padding: 0; line-height: 1; }
+.app-container .person-panel .add-stop { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+
+.places-summary ol { list-style: none; margin: 6px 0 0; padding: 0 0 0 4px; border-left: 2px dashed var(--thread); }
+.places-summary li { position: relative; padding: 3px 0 3px 14px; }
+.places-summary li::before { content: ''; position: absolute; left: -6px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 2px solid var(--thread); box-sizing: border-box; }
+.places-summary li:last-child::before { background: var(--thread); }
+.places-summary small { color: var(--muted); margin-left: 4px; }
+
+/* ---------- Version 5: the map ---------- */
+
+.map-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #e3e8e3; }
+.map-svg { display: block; touch-action: none; cursor: grab; user-select: none; }
+.map-svg:active { cursor: grabbing; }
+.map-land path { fill: var(--paper); stroke: #c3c9ba; stroke-width: 1; stroke-linejoin: round; }
+.map-land path.home { fill: #fffdf3; stroke: #8f9784; stroke-width: 1.6; }
+.map-countries text { font-family: var(--sans); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; fill: #9aa192; pointer-events: none; }
+.map-towns circle { fill: #a9af9f; }
+.map-towns text { font-family: var(--sans); font-size: 12.5px; fill: #7d8574; pointer-events: none; }
+.map-road { fill: none; stroke: var(--ink); stroke-opacity: 0.28; stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
+.map-trail { fill: none; stroke: var(--thread); stroke-width: 2.6; stroke-dasharray: 8 6; stroke-linecap: round; stroke-linejoin: round; }
+.map-mark { fill: var(--paper); stroke: var(--ink); stroke-opacity: 0.5; stroke-width: 2; }
+.map-mark.seen { stroke: var(--thread); stroke-opacity: 1; }
+.map-mark.here { fill: var(--thread); stroke: var(--paper); stroke-width: 2.5; }
+.map-label { font-family: var(--serif); font-size: 15px; font-weight: 500; fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.map-label.seen { fill: var(--ink); font-weight: 700; }
+.map-label .num { fill: var(--thread); font-family: var(--sans); font-size: 13px; font-weight: 700; }
+.map-traveller { pointer-events: none; }
+.map-traveller .dot { fill: var(--thread); stroke: var(--paper); stroke-width: 2; }
+.map-traveller .pulse { fill: var(--thread); opacity: 0.22; }
+.map-traveller.moving .pulse { animation: map-pulse 1.1s ease-out infinite; }
+.map-traveller line { stroke: var(--thread); stroke-width: 2; }
+.map-traveller .ring { fill: var(--paper); stroke: var(--thread); stroke-width: 2.5; }
+@keyframes map-pulse { from { transform: scale(0.6); opacity: 0.4; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .map-traveller.moving .pulse { animation: none; } }
+
+.map-zoom { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+.map-zoom button, .map-empty button {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 11px; cursor: pointer;
+}
+.map-zoom button:hover, .map-empty button:hover { border-color: var(--ink); }
+
+.map-steps { position: absolute; left: 16px; top: 12px; width: 232px; max-height: calc(100% - 64px); overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 10px 8px; box-shadow: 0 8px 24px -14px rgba(30, 41, 64, 0.35); }
+.map-steps h2 { margin: 0 6px; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; }
+.map-steps .map-sum { margin: 2px 6px 8px; color: var(--muted); font-size: 14px; }
+.map-steps ol { list-style: none; margin: 0; padding: 0; }
+.map-steps li button { display: grid; grid-template-columns: 24px 1fr; column-gap: 8px; align-items: baseline; width: 100%; text-align: left; font: inherit; color: var(--muted); background: none; border: none; border-radius: 6px; padding: 5px 6px; cursor: pointer; }
+.map-steps li button:hover:not(:disabled) { background: var(--linen); }
+.map-steps li button:disabled { cursor: default; opacity: 0.6; }
+.map-steps li b { grid-row: span 2; align-self: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--rule); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+.map-steps li span { font-family: var(--serif); font-size: 16px; }
+.map-steps li small { grid-column: 2; font-size: 12.5px; }
+.map-steps li.seen button, .map-steps li.here button { color: var(--ink); }
+.map-steps li.seen b { border-color: var(--thread); color: var(--thread); }
+.map-steps li.here b { background: var(--thread); border-color: var(--thread); color: var(--paper); }
+.map-steps li.here span { font-weight: 700; }
+
+.map-status { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; max-width: calc(100% - 32px); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 16px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-status:empty { display: none; }
+.map-empty { position: absolute; inset: 0; margin: auto; width: min(420px, calc(100% - 32px)); height: fit-content; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 22px; text-align: center; }
+.map-empty h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.25rem; }
+.map-empty p { margin: 0 0 12px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .app-container .map-view .alt-toolbar { flex-wrap: wrap; }
+  .map-steps { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: none; border-radius: 0; border-width: 1px 0 0; padding: 6px 8px 8px; box-shadow: none; }
+  .map-steps h2, .map-steps .map-sum { display: inline; font-size: 14px; margin: 0 0 0 4px; }
+  .map-steps .map-sum::before { content: ' · '; }
+  .map-steps ol { display: flex; gap: 4px; overflow-x: auto; margin-top: 4px; scrollbar-width: none; }
+  .map-steps li { flex: none; }
+  .map-steps li button { grid-template-columns: 22px auto; column-gap: 6px; padding: 4px 8px 4px 4px; border: 1px solid var(--rule); border-radius: 999px; }
+  .map-steps li small { display: none; }
+  .map-steps li b { grid-row: auto; width: 20px; height: 20px; }
+  .map-steps li span { font-size: 15px; }
+  .map-status { bottom: 88px; font-size: 14px; }
+  .map-zoom { top: 8px; right: 8px; }
+}

@@ -1,4 +1,5 @@
 import { Node, Gender, Relation } from 'relatives-tree/lib/types';
+import type { PlaceFields } from './places';
 
 export interface ExtNode extends Node {
   label: string;
@@ -9,7 +10,7 @@ export interface ExtNode extends Node {
 
 const rel = (id: string, type: 'blood' | 'married' = 'blood'): Relation => ({ id, type });
 
-export const nodes: ExtNode[] = [
+export const nodes: (ExtNode & PlaceFields)[] = [
   // --- ZYGLER (Ty i Dzieci) ---
   {
     id: 'pawel',
@@ -21,6 +22,16 @@ export const nodes: ExtNode[] = [
     children: [rel('tosia'), rel('janek')],
     siblings: [],
     spouses: [rel('gosia', 'married')],
+    // An example for the map view: where Paweł was born, lived along the way and lives now.
+    birthPlace: { name: 'Lipowiec', lat: 53.4686, lon: 21.1283 },
+    stops: [
+      { name: 'Szczytno', lat: 53.5626, lon: 20.9875 },
+      { name: 'Olsztyn', lat: 53.7784, lon: 20.4801 },
+      { name: 'Warszawa', lat: 52.2297, lon: 21.0122 },
+      { name: 'Londyn', lat: 51.5074, lon: -0.1278 },
+      { name: 'Warszawa', lat: 52.2297, lon: 21.0122 },
+    ],
+    residence: { name: 'Opacz', lat: 52.1778, lon: 20.8947 },
   },
   {
     id: 'tosia',

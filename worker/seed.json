@@ -1074,6 +1074,11 @@
    "spouses": []
   },
   {
+   "birthPlace": {
+    "name": "Lipowiec",
+    "lat": 53.4686,
+    "lon": 21.1283
+   },
    "branch": "zygler",
    "children": [
     {
@@ -1089,12 +1094,44 @@
    "id": "pawel",
    "label": "Paweł (Ty)",
    "parents": [],
+   "residence": {
+    "name": "Opacz",
+    "lat": 52.1778,
+    "lon": 20.8947
+   },
    "role": "Mąż Gosi",
    "siblings": [],
    "spouses": [
     {
      "id": "gosia",
      "type": "married"
+    }
+   ],
+   "stops": [
+    {
+     "name": "Szczytno",
+     "lat": 53.5626,
+     "lon": 20.9875
+    },
+    {
+     "name": "Olsztyn",
+     "lat": 53.7784,
+     "lon": 20.4801
+    },
+    {
+     "name": "Warszawa",
+     "lat": 52.2297,
+     "lon": 21.0122
+    },
+    {
+     "name": "Londyn",
+     "lat": 51.5074,
+     "lon": -0.1278
+    },
+    {
+     "name": "Warszawa",
+     "lat": 52.2297,
+     "lon": 21.0122
     }
    ]
   },
