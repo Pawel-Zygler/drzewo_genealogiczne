@@ -1017,6 +1017,49 @@ body {
   .app-container .classic .alt-toolbar .alt-seg button { border-radius: 6px; margin-left: 0; }
 }
 
+/* ---------- Daily copies (read-only) ---------- */
+.snapshot-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted, #64748b);
+}
+.snapshot-picker select {
+  font: inherit;
+  color: var(--ink, #0f172a);
+  background: var(--paper, white);
+  border: 1px solid var(--rule, #cbd5e1);
+  border-radius: 8px;
+  padding: 5px 8px;
+  max-width: 100%;
+}
+.snapshot-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 24px;
+  background: #fff7e6;
+  color: #7a4b00;
+  border-bottom: 1px solid #f0d9a8;
+  font-size: 14px;
+}
+.snapshot-banner button {
+  font: inherit;
+  background: var(--ink, #1e2940);
+  color: var(--paper, white);
+  border: none;
+  border-radius: 7px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .snapshot-picker { width: 100%; }
+  .snapshot-picker select { flex: 1; }
+  .snapshot-banner { padding: 8px 16px; }
+}
+
 /* ---------- Header: title, families, numbers; the view switch sits on the left ---------- */
 
 .app-container .header {

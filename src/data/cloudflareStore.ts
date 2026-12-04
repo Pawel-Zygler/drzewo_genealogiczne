@@ -143,3 +143,45 @@ export function createCloudflareStore(base = ''): TreeStore {
     },
   };
 }
+
+export interface SnapshotInfo {
+  day: string;
+  at: string;
+  people: number;
+}
+
+/** Daily copies of the tree (newest first). Empty outside the Cloudflare build or on error. */
+export async function listSnapshots(base = ''): Promise<SnapshotInfo[]> {
+  try {
+    const res = await fetch(`${base}/api/snapshots`);
+    return res.ok ? ((await res.json()) as SnapshotInfo[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A read-only store showing the tree as it was saved on `day`. */
+export async function createSnapshotStore(day: string, base = ''): Promise<TreeStore> {
+  const res = await fetch(`${base}/api/snapshots/${encodeURIComponent(day)}`);
+  if (!res.ok) throw new Error(`GET /api/snapshots/${day} ${res.status}`);
+  const body = (await res.json()) as { people: Person[]; photos: Photos };
+  const nodes = sanitize(body.people);
+  const photos = body.photos || {};
+  const refuse = async () => {
+    throw new Error('To jest kopia tylko do odczytu.');
+  };
+  return {
+    mode: 'shared',
+    readOnly: true,
+    subscribe(onNodes) {
+      onNodes(nodes);
+      return () => {};
+    },
+    subscribePhotos(onPhotos) {
+      onPhotos(photos);
+      return () => {};
+    },
+    update: refuse,
+    setPhoto: refuse,
+  };
+}

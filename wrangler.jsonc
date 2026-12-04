@@ -16,10 +16,23 @@
   "d1_databases": [
     {
       "binding": "DB",
-      // No database_id: on the first deploy Wrangler creates the database and links it to the
-      // Worker; later deploys keep using it (automatic resource provisioning).
-      "database_name": "drzewo-genealogiczne"
+      // The family's real data (created on the first deploy by Wrangler's automatic provisioning).
+      "database_name": "drzewo-genealogiczne",
+      "database_id": "5b40cba4-9d61-475e-9976-aabb139929c8"
     }
   ],
+  // Preview builds of pull requests (`wrangler preview` in Workers Builds) get their own,
+  // separate database, so testing a PR never touches the family's real data.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "drzewo-genealogiczne-preview",
+        "database_id": "cec9628c-91d8-4e9d-9f02-b72e04d8d05f"
+      }
+    ]
+  },
+  // Daily copy of the tree at 00:00 Polish time (22:00 UTC in summer, 23:00 UTC in winter).
+  "triggers": { "crons": ["0 22 * * *", "0 23 * * *"] },
   "observability": { "enabled": true }
 }

@@ -46,6 +46,8 @@ Wdrożenie robi **Cloudflare Workers Builds**: aplikacja `drzewo-genealogiczne` 
 
 Opcjonalny **kod rodziny**: jeśli w Cloudflare ustawisz sekret Workera `EDIT_KEY` (**Workers & Pages → drzewo-genealogiczne → Settings → Variables and Secrets**, typ *Secret*), oglądać może każdy, ale zapisywać tylko ktoś, kto wpisze ten kod (strona zapyta o niego raz i zapamięta). Bez `EDIT_KEY` edytować może każdy, kto ma link. Każda zmiana osób zapisuje poprzednią wersję w tabeli `history`.
 
+**Codzienna kopia:** każdej nocy o 00:00 (czasu polskiego) Worker zapisuje kopię całego drzewa razem ze zdjęciami (tabele `snapshots` i `snapshot_photos` w D1). Na stronie można ją obejrzeć z listy **Wersja** w nagłówku, tylko do odczytu; domyślnie zawsze widać aktualne drzewo. Ani strona, ani API nie pozwalają kopii zmienić ani usunąć (da się to zrobić wyłącznie z panelu Cloudflare).
+
 Lokalnie: `npm run dev:cloudflare` (strona i API na <http://localhost:8787>, lokalna baza D1 w `.wrangler/`).
 
 ## Wersja jako artefakt Claude
