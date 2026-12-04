@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { KOWALSCY, openView, png } from './helpers';
+import { KOWALSCY, openView, png, fillName } from './helpers';
 
 test.describe('Wokół osoby: usunięcie profilu', () => {
   test('usunięcie krewnego razem ze zdjęciem', async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe('Wokół osoby: usunięcie profilu', () => {
     await v.deleteFromPanel();
     await expect(page.getByText('Drzewo jest puste.')).toBeVisible();
     await page.getByRole('button', { name: 'Dodaj osobę', exact: true }).click();
-    await v.panel.getByLabel('Imię i nazwisko').fill('Pierwsza Osoba');
+    await fillName(v.panel, 'Pierwsza Osoba');
     await v.panel.getByRole('button', { name: 'Dodaj osobę' }).click();
     await v.closePanel();
     await expect(v.focusName).toHaveText('Pierwsza Osoba');

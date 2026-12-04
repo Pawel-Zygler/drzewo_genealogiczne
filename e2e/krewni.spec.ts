@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { KOWALSCY, openView, type Kind, type SeedPerson } from './helpers';
+import { KOWALSCY, openView, type Kind, type SeedPerson, fillName } from './helpers';
 
 // Each kind of relative, added as a new person or as someone already in the
 // tree, then unlinked again. Zenon (no relatives) is the person being edited,
@@ -71,7 +71,7 @@ for (const kind of KINDS) {
     test(`anulowanie dodawania: ${kind}`, async ({ page }) => {
       const v = await openZenon(page);
       await v.panel.getByRole('button', { name: { parent: 'Dodaj rodzica', spouse: 'Dodaj małżonka', child: 'Dodaj dziecko', sibling: 'Dodaj rodzeństwo' }[kind], exact: true }).click();
-      await v.panel.getByLabel('Imię i nazwisko').fill('Nikt');
+      await fillName(v.panel, 'Nikt');
       await v.panel.getByRole('button', { name: 'Anuluj' }).click();
       await expect(v.panel.getByRole('button', { name: 'Dodaj rodzica' })).toBeVisible();
       expect((await v.saved()).nodes).toHaveLength(KOWALSCY.length);
@@ -97,7 +97,7 @@ test.describe('jedno pole do dodawania krewnego', () => {
   test('wpisanie imienia podpowiada osoby z drzewa, także bez polskich znaków', async ({ page }) => {
     const v = await openZenon(page, family);
     await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
-    await v.panel.getByRole('combobox', { name: 'Imię i nazwisko' }).fill('sasiad');
+    await v.panel.getByRole('combobox', { name: 'Imię' }).fill('sasiad');
     await expect(v.panel.getByRole('listbox', { name: 'Osoby już w drzewie' }).getByRole('option')).toHaveText(['Marta Sama (Sąsiadka)']);
     await expect(v.panel.getByRole('button', { name: 'Dodaj', exact: true })).toBeVisible();
   });
@@ -105,7 +105,7 @@ test.describe('jedno pole do dodawania krewnego', () => {
   test('wybór z listy klawiaturą łączy z istniejącą osobą, bez dodawania nowej', async ({ page }) => {
     const v = await openZenon(page, family);
     await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
-    const box = v.panel.getByRole('combobox', { name: 'Imię i nazwisko' });
+    const box = v.panel.getByRole('combobox', { name: 'Imię' });
     await box.fill('Marta');
     await box.press('Enter');
     await expect(v.panel.getByText('Połączysz z osobą, która już jest w drzewie')).toBeVisible();
@@ -118,8 +118,9 @@ test.describe('jedno pole do dodawania krewnego', () => {
   test('gdy nikt nie pasuje, wpisane imię dodaje nową osobę', async ({ page }) => {
     const v = await openZenon(page, family);
     await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
-    await v.panel.getByRole('combobox', { name: 'Imię i nazwisko' }).fill('Ktoś Zupełnie Nowy');
+    await v.panel.getByRole('combobox', { name: 'Imię' }).fill('Ktoś');
     await expect(v.panel.getByText('Nikt w drzewie nie pasuje. Zostanie dodana nowa osoba.')).toBeVisible();
+    await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Zupełnie Nowy');
     await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
     await expect(v.panelList('sibling')).toHaveText(['Ktoś Zupełnie NowyOdłącz']);
     expect((await v.saved()).nodes!).toHaveLength(family.length + 1);
@@ -128,11 +129,47 @@ test.describe('jedno pole do dodawania krewnego', () => {
   test('„Wybierz kogoś innego” cofa wybór i pozwala wpisać kogoś innego', async ({ page }) => {
     const v = await openZenon(page, family);
     await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
-    const box = v.panel.getByRole('combobox', { name: 'Imię i nazwisko' });
+    const box = v.panel.getByRole('combobox', { name: 'Imię' });
     await box.fill('Marta');
     await v.panel.getByRole('option', { name: 'Marta Sama (Sąsiadka)' }).click();
     await v.panel.getByRole('button', { name: 'Wybierz kogoś innego' }).click();
     await expect(box).toHaveValue('');
     await expect(v.panel.getByRole('button', { name: 'Dodaj', exact: true })).toBeDisabled();
+  });
+});
+
+test.describe('osobne imię i nazwisko', () => {
+  test('nazwisko nowego krewnego jest podpowiadane z rodziny i można je zmienić', async ({ page }) => {
+    const v = await openView(page, KOWALSCY);
+    // Jan Kowalski (Ty): his child gets "Kowalski" filled in.
+    await v.openPanel();
+    await v.panel.getByRole('button', { name: 'Dodaj dziecko', exact: true }).click();
+    const last = v.panel.getByLabel('Nazwisko', { exact: true });
+    await expect(last).toHaveValue('Kowalski');
+    await expect(v.panel.getByText('Nazwisko podpowiedziane z rodziny')).toBeVisible();
+    await v.panel.getByRole('combobox', { name: 'Imię' }).fill('Piotr');
+    await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
+    await expect(v.panelList('child')).toContainText(['Piotr KowalskiOdłącz']);
+    const piotr = (await v.saved()).nodes!.find(n => n.label === 'Piotr Kowalski') as SeedPerson & { firstName?: string; lastName?: string };
+    expect(piotr).toMatchObject({ firstName: 'Piotr', lastName: 'Kowalski' });
+
+    // A changed surname is kept.
+    await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
+    await v.panel.getByRole('combobox', { name: 'Imię' }).fill('Ewa');
+    await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Nowak');
+    await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
+    await expect(v.panelList('sibling')).toHaveText(['Ewa NowakOdłącz']);
+  });
+
+  test('edycja ma osobne pola, a prosta nazwa dzieli się sama', async ({ page }) => {
+    const v = await openView(page, KOWALSCY);
+    await v.goTo('żona', 'Anna Kowalska');
+    await v.openPanel();
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
+    await expect(v.panel.getByLabel('Imię', { exact: true })).toHaveValue('Anna');
+    await expect(v.panel.getByLabel('Nazwisko', { exact: true })).toHaveValue('Kowalska');
+    await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Kowalska-Nowak');
+    await v.panel.getByRole('button', { name: 'Zapisz' }).click();
+    await expect(v.panel.getByRole('heading', { name: 'Anna Kowalska-Nowak' })).toBeVisible();
   });
 });

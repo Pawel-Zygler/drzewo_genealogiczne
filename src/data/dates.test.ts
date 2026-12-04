@@ -23,3 +23,19 @@ describe('formatDate', () => {
     expect(formatDate('około 1900')).toBe('około 1900');
   });
 });
+
+describe('date parts for the picker', () => {
+  it('reads and writes year, month and day', async () => {
+    const { dateParts, joinDate, daysIn } = await import('./dates');
+    expect(dateParts('1936-05-12')).toEqual({ y: '1936', m: '5', d: '12' });
+    expect(dateParts('1936')).toEqual({ y: '1936', m: '', d: '' });
+    expect(dateParts('około 1900')).toEqual({ y: '', m: '', d: '' });
+    expect(joinDate('12', '5', '1936')).toBe('1936-05-12');
+    expect(joinDate('', '5', '1936')).toBe('1936-05');
+    expect(joinDate('12', '', '1936')).toBe('1936');
+    expect(joinDate('12', '5', '')).toBe('');
+    expect(daysIn('2', '1900')).toBe(28);
+    expect(daysIn('2', '2000')).toBe(29);
+    expect(formatDate('1936-05')).toBe('maj 1936');
+  });
+});

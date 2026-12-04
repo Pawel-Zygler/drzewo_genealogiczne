@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { seed, type SeedPerson } from './helpers';
+import { seed, type SeedPerson, fillName } from './helpers';
 
 // Tablica (?widok=2). On a phone it shows one family at a time (the biggest first),
 // so a person added or connected in another family must bring that family onto the board.
@@ -30,13 +30,13 @@ test('nowa osoba z rodzicem z innego rodu pojawia się na tablicy pod tym rodzic
   await expect(node(page, 'Adam Duży')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Dodaj osobę' }).click();
-  await panel(page).getByLabel('Imię i nazwisko').fill('Test Osoba');
+  await fillName(panel(page), 'Test Osoba');
   await panel(page).getByRole('button', { name: 'Dodaj osobę' }).click();
   // The new person is on the board straight away, even before they have relatives.
   await expect(node(page, 'Test Osoba')).toHaveCount(1);
 
   await panel(page).getByRole('button', { name: 'Dodaj rodzica', exact: true }).click();
-  await panel(page).getByRole('combobox', { name: 'Imię i nazwisko' }).fill('Jan');
+  await panel(page).getByRole('combobox', { name: 'Imię' }).fill('Jan');
   await panel(page).getByRole('option', { name: 'Jan Kowalski (Ty)', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Połącz' }).click();
   await panel(page).getByRole('button', { name: 'Zamknij' }).click();
