@@ -1,3 +1,4 @@
+import { maidenLine } from '../data/names';
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { TreeStore } from '../data/store';
 import type { Person, RelKind } from '../data/treeOps';
@@ -72,6 +73,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
       <img src={photo(p)} alt="" />
       <span className="ff-card-text">
         <span className="ff-name">{name(p)}</span>
+        {maidenLine(p) && <span className="ff-maiden">{maidenLine(p)}</span>}
         <span className="ff-meta">{lifeSpan(p) || p.role || kinWord(kind, p.gender)}</span>
       </span>
     </button>
@@ -118,6 +120,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
                 <article className={`ff-focus${person.deceased ? ' gone' : ''}`} data-ff="focus">
                     <img src={photo(person)} alt="" />
                     <h2>{name(person)}</h2>
+                    {maidenLine(person) && <p className="ff-maiden">{maidenLine(person)}</p>}
                     {person.role && <p className="ff-role">{person.role}</p>}
                     {lifeSpan(person) && <p className="ff-dates">{lifeSpan(person)}</p>}
                     {person.notes && <p className="ff-notes">{person.notes}</p>}

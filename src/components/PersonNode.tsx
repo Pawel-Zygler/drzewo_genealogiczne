@@ -1,3 +1,4 @@
+import { maidenLine } from '../data/names';
 import { D } from '../data/descendants';
 
 /** One portrait size for the Klasyczny and Tablica views. */
@@ -70,6 +71,19 @@ function PersonNode({ data, height, photo }: { data: any; height: number; photo?
       }}>
         {data.deceased && !data.label.includes('†') ? `${data.label} †` : data.label}
       </div>
+      {maidenLine(data) && (
+        <div className="node-maiden" style={{
+          fontFamily: 'var(--serif)',
+          fontStyle: 'italic',
+          fontSize: '13px',
+          color: 'var(--ink)',
+          textAlign: 'center',
+          background: 'var(--linen)',
+          padding: '0 3px',
+        }}>
+          {maidenLine(data)}
+        </div>
+      )}
       <div style={{
         fontSize: '12px',
         color: 'var(--muted)',
