@@ -21,6 +21,11 @@
       "database_name": "drzewo-genealogiczne"
     }
   ],
+  // Preview builds of pull requests (`wrangler preview` in Workers Builds) get their own,
+  // separate database, so testing a PR never touches the family's real data.
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "drzewo-genealogiczne-preview" }]
+  },
   // Daily copy of the tree at 00:00 Polish time (22:00 UTC in summer, 23:00 UTC in winter).
   "triggers": { "crons": ["0 22 * * *", "0 23 * * *"] },
   "observability": { "enabled": true }
