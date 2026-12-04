@@ -1216,3 +1216,19 @@ body {
   .ff-role { font-size: 1rem; }
   .ff-edit { margin-top: 10px; }
 }
+
+/* Person panel: a close button big enough to hit with a thumb. */
+.app-container .person-panel .panel-close {
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.app-container .person-panel .panel-close:hover { background: var(--linen); }
+.app-container .person-panel .panel-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }

@@ -34,7 +34,15 @@ export const KOWALSCY: SeedPerson[] = [
 
 /** Open version 4. With `family`, the browser starts from that tree instead of the real one (only on the first load, so reloads keep edits). */
 export async function openView(page: Page, family?: SeedPerson[]) {
-  if (family) {
+  if (family) await seed(page, family);
+  await page.goto('?widok=4');
+  await expect(focusCard(page)).toBeVisible();
+  return new View(page);
+}
+
+/** Start the browser from `family` instead of the real tree (first load only, so reloads keep edits). */
+export async function seed(page: Page, family: SeedPerson[]) {
+  {
     const nodes = family.map(p => ({ branch: 'other', parents: [], children: [], spouses: [], siblings: [], ...p }));
     await page.addInitScript(json => {
       if (sessionStorage.getItem('e2e.seeded')) return;
@@ -42,9 +50,6 @@ export async function openView(page: Page, family?: SeedPerson[]) {
       localStorage.setItem('drzewo.nodes.v1', json);
     }, JSON.stringify(nodes));
   }
-  await page.goto('?widok=4');
-  await expect(focusCard(page)).toBeVisible();
-  return new View(page);
 }
 
 export const focusCard = (page: Page) => page.locator('article.ff-focus');

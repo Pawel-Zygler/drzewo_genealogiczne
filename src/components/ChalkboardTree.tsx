@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { TreeStore } from '../data/store';
 import { lifeSpan, useTree } from '../data/useTree';
 import { founders, layoutDescendants, D } from '../data/descendants';
@@ -20,6 +20,26 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
   const activeRoot =
     rootId === 'all' || byId.has(rootId) ? rootId : rootId === 'auto' && familyList.length ? familyList[0].id : 'all';
   const layout = useMemo(() => layoutDescendants(nodes || [], activeRoot), [nodes, activeRoot]);
+
+  // Which family chart each person appears in, so the board can follow the person being edited.
+  const familyOfPerson = useMemo(() => {
+    const m = new Map<string, string>();
+    familyList.forEach(f => layoutDescendants(nodes || [], f.id).nodes.forEach(n => m.has(n.id) || m.set(n.id, f.id)));
+    return m;
+  }, [nodes, familyList]);
+
+  // With one family shown (the default on phones), a person added or connected elsewhere would stay
+  // off the board. Switch to the family that now holds them, or to the person alone if they are in none.
+  // A person shown alone only because they had no family yet moves to their family once connected.
+  const [aloneId, setAloneId] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof selectedId !== 'string' || activeRoot === 'all' || !byId.has(selectedId)) return;
+    const family = familyOfPerson.get(selectedId);
+    const shown = layout.nodes.some(n => n.id === selectedId);
+    if (shown && !(aloneId === selectedId && rootId === selectedId && family)) return;
+    setRootId(family ?? selectedId);
+    setAloneId(family ? null : selectedId);
+  }, [selectedId, activeRoot, rootId, aloneId, layout, familyOfPerson, byId]);
 
   const options = [
     { id: 'all', label: 'Wszystkie rody' },
