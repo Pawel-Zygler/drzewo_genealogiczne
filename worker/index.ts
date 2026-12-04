@@ -89,13 +89,43 @@ async function ensureDb(db: D1Database) {
  */
 export async function addExamplePlaces(db: D1Database) {
   const done = await db.prepare(`SELECT v FROM meta WHERE k = 'places_example'`).first();
-  if (done) return;
+  if (done) return fixExamplePlaces(db);
   const example = (seed.people as Record<string, unknown>[]).find(p => p.id === 'pawel');
   const row = await db.prepare(`SELECT data FROM people WHERE id = 'pawel'`).first<{ data: string }>();
   const mark = db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('places_example', 1)`);
+  // A tree that gets the example now gets it with the right points, so there is nothing to fix later.
+  await db.batch([db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('places_example_fix', 1)`)]);
   const person = row ? (JSON.parse(row.data) as Record<string, unknown>) : null;
   if (!example || !person || person.birthPlace || person.residence || person.stops) return void (await db.batch([mark]));
   const next = { ...person, birthPlace: example.birthPlace, stops: example.stops, residence: example.residence };
+  await db.batch([
+    db.prepare(`INSERT INTO history (at, kind, before) VALUES (?, 'people', ?)`).bind(new Date().toISOString(), JSON.stringify({ before: [person], put: ['pawel'], remove: [] })),
+    db.prepare(`UPDATE people SET data = ? WHERE id = 'pawel'`).bind(JSON.stringify(next)),
+    bumpVersion(db),
+    mark,
+  ]);
+}
+
+/** The first example put Opacz and Lipowiec at guessed points; these are the points it used. */
+const GUESSED = { birthPlace: [53.4686, 21.1283], residence: [52.1778, 20.8947] } as const;
+
+/**
+ * One time only: moves Paweł's Lipowiec and Opacz from the guessed points to the right ones
+ * (Opacz by the Vistula near Konstancin-Jeziorna). A place edited by hand since is left alone.
+ */
+export async function fixExamplePlaces(db: D1Database) {
+  const done = await db.prepare(`SELECT v FROM meta WHERE k = 'places_example_fix'`).first();
+  if (done) return;
+  const example = (seed.people as Record<string, unknown>[]).find(p => p.id === 'pawel');
+  const row = await db.prepare(`SELECT data FROM people WHERE id = 'pawel'`).first<{ data: string }>();
+  const mark = db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('places_example_fix', 1)`);
+  const person = row ? (JSON.parse(row.data) as Record<string, unknown>) : null;
+  const next = { ...person };
+  for (const k of ['birthPlace', 'residence'] as const) {
+    const now = person?.[k] as { lat?: number; lon?: number } | undefined;
+    if (example?.[k] && now && now.lat === GUESSED[k][0] && now.lon === GUESSED[k][1]) next[k] = example[k];
+  }
+  if (!person || JSON.stringify(next) === JSON.stringify(person)) return void (await db.batch([mark]));
   await db.batch([
     db.prepare(`INSERT INTO history (at, kind, before) VALUES (?, 'people', ?)`).bind(new Date().toISOString(), JSON.stringify({ before: [person], put: ['pawel'], remove: [] })),
     db.prepare(`UPDATE people SET data = ? WHERE id = 'pawel'`).bind(JSON.stringify(next)),
