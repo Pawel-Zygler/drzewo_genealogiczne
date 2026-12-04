@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildJourney, fit, legSeconds, momentAt, timeOfArrival } from './journey';
+import { POLAND, buildJourney, fit, legSeconds, momentAt, timeOfArrival } from './journey';
 import { routeOf } from './places';
 import { seed } from './store';
 
@@ -45,6 +45,27 @@ describe('the trip across the map', () => {
     const london = j.points[4];
     expect(london.step.place.name).toBe('Londyn');
     expect(Math.abs(london.x - box.cx)).toBeLessThan(box.w / 2);
+  });
+
+  it('opens on the whole of Poland and stays there while the road is in Poland', () => {
+    expect(momentAt(j, 0).box).toEqual(POLAND);
+    // Lipowiec → Szczytno → Olsztyn → Warszawa: all in Poland.
+    for (let t = 0; t < timeOfArrival(j, 3); t += 0.05) expect(momentAt(j, t).box).toEqual(POLAND);
+    for (const p of j.points.filter(p => p.step.place.name !== 'Londyn')) {
+      expect(Math.abs(p.x - POLAND.cx)).toBeLessThan(POLAND.w / 2);
+      expect(Math.abs(p.y - POLAND.cy)).toBeLessThan(POLAND.h / 2);
+    }
+  });
+
+  it('widens smoothly to Europe for the trip to London and comes back to Poland after it', () => {
+    const widths: number[] = [];
+    for (let t = timeOfArrival(j, 3); t <= timeOfArrival(j, 4); t += 0.05) widths.push(momentAt(j, t).box.w);
+    expect(Math.max(...widths)).toBeGreaterThan(POLAND.w * 2);
+    // No jump: the picture grows a little at a time.
+    for (let i = 1; i < widths.length; i++) expect(Math.abs(widths[i] - widths[i - 1])).toBeLessThan(POLAND.w * 0.2);
+    // Warszawa → Opacz is in Poland again (before the final pull-back to the whole road).
+    const lastLeg = timeOfArrival(j, 6) - 0.3;
+    expect(momentAt(j, lastLeg).box).toEqual(POLAND);
   });
 
   it('takes a reasonable time', () => {
