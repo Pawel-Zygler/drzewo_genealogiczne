@@ -1292,3 +1292,10 @@ body {
 }
 .app-container .person-panel .panel-close { position: static; }
 .app-container .person-panel .panel-close-bar + .panel-head { margin-top: 4px; }
+
+/* Maiden name under the main name, in every view. */
+.chalk-node small.maiden,
+.app-container .chalk-node small.maiden { font-style: italic; font-family: var(--serif); font-size: 12px; }
+.ff-maiden { display: block; font-family: var(--serif); font-style: italic; font-size: 0.9rem; line-height: 1.2; color: var(--ink); }
+.ff-focus p.ff-maiden { margin: -4px 0 6px; font-size: 1.05rem; }
+.ped-maiden { display: block; font-family: var(--serif); font-style: italic; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

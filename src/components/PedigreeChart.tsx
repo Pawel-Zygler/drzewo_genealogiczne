@@ -1,3 +1,4 @@
+import { maidenLine } from '../data/names';
 import { useEffect, useMemo, useState } from 'react';
 import type { TreeStore } from '../data/store';
 import type { Person } from '../data/treeOps';
@@ -11,7 +12,7 @@ import Icon from './Icon';
 import { formatDate } from '../data/dates';
 
 const BOX_W = 236;
-const BOX_H = 98;
+const BOX_H = 112; // room for the maiden name line as well as ur., zm. and the note
 const COL_GAP = 44;
 const SLOT_GAP = 14;
 const PAD = 32;
@@ -124,6 +125,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           <span>{p.label}{p.deceased && !p.label.includes('†') ? ' †' : ''}</span>
         </span>
         <span className="ped-body">
+          {maidenLine(p) && <span className="ped-maiden">{maidenLine(p)}</span>}
           <Row k="ur." v={formatDate(p.born)} />
           <Row k="zm." v={formatDate(p.died)} />
           {p.role && <span className="ped-note">{p.role}</span>}

@@ -1,3 +1,4 @@
+import { maidenLine } from '../data/names';
 import { useEffect, useMemo, useState } from 'react';
 import type { TreeStore } from '../data/store';
 import { lifeSpan, useTree } from '../data/useTree';
@@ -120,6 +121,7 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
               <img src={photos[p.id] || avatarUrl(p)} alt="" />
             </span>
             <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
+            {maidenLine(p) && <small className="maiden">{maidenLine(p)}</small>}
             {span && <small>{span}</small>}
             {p.role && <small className="role">{p.role}</small>}
           </button>

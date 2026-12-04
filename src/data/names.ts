@@ -39,3 +39,8 @@ export function suggestSurname(person: Person, kind: RelKind, nodes: Person[], c
   if (kind === 'spouse') return person.gender === 'male' ? surname(person) : '';
   return '';
 }
+
+/** "z d. Nowak" for a woman with a saved maiden name, else empty. Shown under the name on every card. */
+export function maidenLine(p: { gender?: string; maidenName?: string }): string {
+  return p.gender === 'female' && p.maidenName?.trim() ? `z d. ${p.maidenName.trim()}` : '';
+}
