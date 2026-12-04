@@ -45,3 +45,26 @@ describe('pedigree chart (version 3)', () => {
     expect(rows.get(1)).toBe((rows.get(2)! + rows.get(3)!) / 2);
   });
 });
+
+describe('layoutDescendants: a child of someone who married in', () => {
+  const b = (...ids: string[]) => ids.map(id => ({ id, type: 'blood' as const }));
+  const m = (...ids: string[]) => ids.map(id => ({ id, type: 'married' as const }));
+  const base = { branch: 'other', parents: [], children: [], spouses: [], siblings: [] };
+  const people = [
+    { ...base, id: 'st', label: 'Stefan', gender: 'male', spouses: m('sa'), children: b('anna') },
+    { ...base, id: 'sa', label: 'Stefania', gender: 'female', spouses: m('st'), children: b('anna') },
+    { ...base, id: 'anna', label: 'Anna', gender: 'female', parents: b('st', 'sa'), spouses: m('jan') },
+    { ...base, id: 'jan', label: 'Jan', gender: 'male', spouses: m('anna'), children: b('test') },
+    { ...base, id: 'test', label: 'Test', gender: 'female', parents: b('jan') },
+  ] as unknown as Parameters<typeof layoutDescendants>[0];
+
+  it('is drawn in the family chart, one row below that parent, with a line', () => {
+    const out = layoutDescendants(people, 'all');
+    expect(out.titles.map(t => t.text)).not.toContain('Pozostali');
+    const jan = out.nodes.find(n => n.id === 'jan')!;
+    const test = out.nodes.find(n => n.id === 'test')!;
+    expect(out.nodes.filter(n => n.id === 'test')).toHaveLength(1);
+    expect(test.y).toBeGreaterThan(jan.y);
+    expect(out.lines.some(d => d.startsWith(`M ${jan.x} `))).toBe(true);
+  });
+});

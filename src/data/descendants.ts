@@ -64,6 +64,18 @@ function buildUnit(id: string, map: Map<string, Person>, drawn: Set<string>): Un
     if (u) groups[Math.max(0, k)].push(u);
   });
 
+  // Children of a partner that this person is not a parent of (e.g. someone who married in and
+  // has a child entered only with them) hang from under that partner's name.
+  spouses.forEach(s => {
+    const solo: Unit[] = [];
+    ids(map.get(s)!.children).forEach(c => {
+      if (!map.has(c) || ids(map.get(c)!.parents).includes(id)) return;
+      const u = buildUnit(c, map, drawn);
+      if (u) solo.push(u);
+    });
+    groups.push(solo);
+  });
+
   const coupleW = D.NODE_W * (1 + spouses.length) + D.COUPLE_GAP * spouses.length;
   const all = groups.flat();
   const childrenW = all.reduce((s, u) => s + u.width, 0) + D.SIB_GAP * Math.max(0, all.length - 1);
@@ -107,6 +119,7 @@ function place(u: Unit, left: number, top: number, out: DLayout, blood = true) {
     out.hearts.push({ x: hx, y: midY });
     anchors.push({ x: hx, y: midY + 9 });
   });
+  u.spouses.forEach((_, i) => anchors.push({ x: px + (i + 1) * (D.NODE_W + D.COUPLE_GAP), y: top + D.NODE_H - 4 }));
 
   const childTop = top + D.ROW_H;
   const busY = top + D.NODE_H + (D.ROW_H - D.NODE_H) / 2;
