@@ -112,6 +112,7 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { onPhoto(e.target.files?.[0]); e.target.value = ''; }} />
           <div>
             <h2>{person.label}</h2>
+            {person.maidenName && <div className="maiden">z domu {person.maidenName}</div>}
             {person.role && <div className="muted">{person.role}</div>}
             {(person.born || person.died) && (
               <div className="muted">{[person.born && `ur. ${formatDate(person.born)}`, person.died && `zm. ${formatDate(person.died)}`].filter(Boolean).join(' · ')}</div>
@@ -278,6 +279,7 @@ function PersonForm({
   const [f, setF] = useState({
     first: name.first,
     last: name.last,
+    maiden: initial?.maidenName || '',
     gender: (initial?.gender as string) || 'female',
     role: initial?.role || '',
     born: initial?.born || '',
@@ -295,12 +297,14 @@ function PersonForm({
         e.preventDefault();
         const label = joinName(f.first, f.last);
         if (!label) return;
-        const { first, last, ...rest } = f;
+        const { first, last, maiden, ...rest } = f;
         onSubmit({
           ...rest,
           label,
           firstName: first.trim(),
           lastName: last.trim(),
+          // Only women get a maiden name; switching to male clears it.
+          maidenName: f.gender === 'female' ? maiden.trim() : '',
           gender: f.gender as Person['gender'],
           deceased: f.deceased || !!f.died.trim() || undefined,
         });
@@ -323,6 +327,12 @@ function PersonForm({
           <option value="male">Mężczyzna</option>
         </select>
       </label>
+      {f.gender === 'female' && (
+        <label>
+          Nazwisko panieńskie
+          <input value={f.maiden} onChange={set('maiden')} autoComplete="off" placeholder="np. Nowak (jeśli inne niż obecne)" />
+        </label>
+      )}
       <label>
         Kim jest (opis)
         <input value={f.role} onChange={set('role')} placeholder="np. Babcia ze strony mamy" />
@@ -375,6 +385,7 @@ function AddRelationForm({
   const [active, setActive] = useState(0);
   const [gender, setGender] = useState<string>(kind === 'spouse' ? (person.gender === 'male' ? 'female' : 'male') : 'female');
   const [role, setRole] = useState('');
+  const [maiden, setMaiden] = useState('');
   const [coParentId, setCoParentId] = useState(person.spouses[0]?.id || '');
   const suggested = suggestSurname(person, kind, nodes, coParentId || undefined);
   // The surname follows the suggestion (e.g. a different co-parent) until it is edited by hand.
@@ -394,7 +405,7 @@ function AddRelationForm({
     const q = norm(query.trim());
     if (!q) return candidates;
     // Name matches first, then people found only by their description.
-    const byName = candidates.filter(n => norm(n.label).includes(q));
+    const byName = candidates.filter(n => norm(`${n.label} ${n.maidenName || ''}`).includes(q));
     const byRole = candidates.filter(n => !byName.includes(n) && norm(n.role || '').includes(q));
     return [...byName, ...byRole];
   }, [candidates, query]);
@@ -422,7 +433,7 @@ function AddRelationForm({
     const label = joinName(query, last);
     if (!query.trim()) return;
     onSubmit(
-      { fields: { label, firstName: query.trim(), lastName: last.trim(), gender: gender as Person['gender'], role: role.trim() || undefined } as any },
+      { fields: { label, firstName: query.trim(), lastName: last.trim(), maidenName: gender === 'female' ? maiden.trim() || undefined : undefined, gender: gender as Person['gender'], role: role.trim() || undefined } as any },
       coParentId || undefined,
     );
   };
@@ -483,7 +494,7 @@ function AddRelationForm({
                 onMouseEnter={() => setActive(i)}
                 onClick={() => pick(n)}
               >
-                {n.label}{n.role ? ` (${n.role})` : ''}
+                {n.label}{n.maidenName ? ` z d. ${n.maidenName}` : ''}{n.role ? ` (${n.role})` : ''}
               </li>
             ))}
           </ul>
@@ -514,6 +525,12 @@ function AddRelationForm({
               <option value="male">Mężczyzna</option>
             </select>
           </label>
+          {gender === 'female' && (
+            <label>
+              Nazwisko panieńskie
+              <input value={maiden} onChange={e => setMaiden(e.target.value)} autoComplete="off" placeholder="np. Nowak (jeśli inne niż obecne)" />
+            </label>
+          )}
           <label>
             Kim jest (opis)
             <input value={role} onChange={e => setRole(e.target.value)} placeholder="np. Babcia ze strony mamy" />

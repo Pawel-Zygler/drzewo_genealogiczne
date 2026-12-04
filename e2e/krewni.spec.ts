@@ -172,4 +172,36 @@ test.describe('osobne imię i nazwisko', () => {
     await v.panel.getByRole('button', { name: 'Zapisz' }).click();
     await expect(v.panel.getByRole('heading', { name: 'Anna Kowalska-Nowak' })).toBeVisible();
   });
+
+  test('kobieta ma pole na nazwisko panieńskie, pokazywane jako „z domu”', async ({ page }) => {
+    const v = await openView(page, KOWALSCY);
+    await v.goTo('żona', 'Anna Kowalska');
+    await v.openPanel();
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
+    await v.panel.getByLabel('Nazwisko panieńskie').fill('Nowak');
+    await v.panel.getByRole('button', { name: 'Zapisz' }).click();
+    await expect(v.panel.getByText('z domu Nowak')).toBeVisible();
+    const anna = (await v.saved()).nodes!.find(n => n.label === 'Anna Kowalska') as SeedPerson & { maidenName?: string };
+    expect(anna.maidenName).toBe('Nowak');
+
+    // Men have no such field.
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
+    await v.panel.getByLabel('Płeć').selectOption('male');
+    await expect(v.panel.getByLabel('Nazwisko panieńskie')).toHaveCount(0);
+    await v.panel.getByRole('button', { name: 'Anuluj' }).click();
+  });
+
+  test('nową matkę można dodać od razu z nazwiskiem panieńskim', async ({ page }) => {
+    const v = await openView(page, KOWALSCY);
+    await v.search('Zenon');
+    await v.openPanel();
+    await v.panel.getByRole('button', { name: 'Dodaj rodzica', exact: true }).click();
+    await v.panel.getByRole('combobox', { name: 'Imię' }).fill('Helena');
+    await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Obca');
+    await v.panel.getByLabel('Nazwisko panieńskie').fill('Wiśniewska');
+    await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
+    await expect(v.panelList('parent')).toHaveText(['Helena ObcaOdłącz']);
+    const helena = (await v.saved()).nodes!.find(n => n.label === 'Helena Obca') as SeedPerson & { maidenName?: string };
+    expect(helena.maidenName).toBe('Wiśniewska');
+  });
 });

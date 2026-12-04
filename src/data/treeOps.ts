@@ -7,6 +7,8 @@ import type { ExtNode } from './familyTree';
 export type Person = ExtNode & {
   firstName?: string;
   lastName?: string;
+  /** Surname before marriage, shown as "z domu …". */
+  maidenName?: string;
   born?: string;
   died?: string;
   notes?: string;
@@ -14,7 +16,7 @@ export type Person = ExtNode & {
 
 export type RelKind = 'parent' | 'child' | 'spouse' | 'sibling';
 
-export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes'>>;
+export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'maidenName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes'>>;
 
 type RelList = 'parents' | 'children' | 'spouses' | 'siblings';
 
