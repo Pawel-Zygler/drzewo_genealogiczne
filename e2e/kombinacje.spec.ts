@@ -63,7 +63,7 @@ test.describe('Wokół osoby: kombinacje rodzinne', () => {
     await v.addNewRelative('parent', 'Stanisław Kowalski', { gender: 'male' });
     await v.addNewRelative('parent', 'Helena Kowalska', { gender: 'female' });
     // Two parents: no room for a third.
-    await expect(v.panel.getByRole('button', { name: '+ Rodzica' })).toBeDisabled();
+    await expect(v.panel.getByRole('button', { name: 'Dodaj rodzica' })).toBeDisabled();
     await v.closePanel();
 
     await v.goTo('ojciec', 'Stanisław Kowalski');
@@ -90,7 +90,7 @@ test.describe('Wokół osoby: kombinacje rodzinne', () => {
     await v.goTo('córka', 'Kasia');
     await expect(v.band('parent').getByRole('button')).toHaveCount(1);
     await v.openPanel();
-    await expect(v.panel.getByRole('button', { name: '+ Rodzica' })).toBeEnabled();
+    await expect(v.panel.getByRole('button', { name: 'Dodaj rodzica' })).toBeEnabled();
   });
 
   test('lista „Ktoś już w drzewie” pomija niemożliwe połączenia', async ({ page }) => {
@@ -103,7 +103,7 @@ test.describe('Wokół osoby: kombinacje rodzinne', () => {
 
     await v.goTo('córka', 'Ola Kowalska');
     await v.openPanel();
-    await expect(v.panel.getByRole('button', { name: '+ Rodzica' })).toBeDisabled();
+    await expect(v.panel.getByRole('button', { name: 'Dodaj rodzica' })).toBeDisabled();
     // Her parents cannot be her children.
     expect(await v.existingCandidates('child')).toEqual(['Zenon Obcy']);
   });

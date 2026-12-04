@@ -70,8 +70,8 @@ test.describe('Wokół osoby: poruszanie się po rodzinie', () => {
     await v.openPanel();
     await v.panelList('child').getByRole('button', { name: 'Ola Kowalska' }).click();
     await expect(v.panel.getByRole('heading', { name: 'Ola Kowalska' })).toBeVisible();
-    await v.panel.getByRole('button', { name: '🎯 Pokaż drzewo tej osoby' }).click();
-    await v.closePanel();
+    await v.panel.getByRole('button', { name: 'Pokaż drzewo tej osoby' }).click();
+    await expect(v.panel).toBeHidden();
     await expect(v.focusName).toHaveText('Ola Kowalska');
   });
 
