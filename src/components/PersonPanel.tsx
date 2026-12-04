@@ -1,5 +1,6 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { formatDate, parseDate } from '../data/dates';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MONTH_NAMES, dateParts, daysIn, formatDate, joinDate, parseDate } from '../data/dates';
+import { joinName, splitName, suggestSurname } from '../data/names';
 import {
   addPerson,
   addRelation,
@@ -273,8 +274,10 @@ function PersonForm({
   onCancel?: () => void;
   compact?: boolean;
 }) {
+  const name = splitName({ label: initial?.label || '', firstName: initial?.firstName, lastName: initial?.lastName });
   const [f, setF] = useState({
-    label: initial?.label || '',
+    first: name.first,
+    last: name.last,
     gender: (initial?.gender as string) || 'female',
     role: initial?.role || '',
     born: initial?.born || '',
@@ -290,14 +293,29 @@ function PersonForm({
       className="panel-form"
       onSubmit={e => {
         e.preventDefault();
-        if (!f.label.trim()) return;
-        onSubmit({ ...f, label: f.label.trim(), gender: f.gender as Person['gender'], deceased: f.deceased || !!f.died.trim() || undefined });
+        const label = joinName(f.first, f.last);
+        if (!label) return;
+        const { first, last, ...rest } = f;
+        onSubmit({
+          ...rest,
+          label,
+          firstName: first.trim(),
+          lastName: last.trim(),
+          gender: f.gender as Person['gender'],
+          deceased: f.deceased || !!f.died.trim() || undefined,
+        });
       }}
     >
-      <label>
-        Imię i nazwisko
-        <input value={f.label} onChange={set('label')} required autoFocus placeholder="np. Anna Kowalska" />
-      </label>
+      <div className="row">
+        <label>
+          Imię
+          <input value={f.first} onChange={set('first')} required autoFocus autoComplete="off" placeholder="np. Anna" />
+        </label>
+        <label>
+          Nazwisko
+          <input value={f.last} onChange={set('last')} autoComplete="off" placeholder="np. Kowalska" />
+        </label>
+      </div>
       <label>
         Płeć
         <select value={f.gender} onChange={set('gender')}>
@@ -323,7 +341,7 @@ function PersonForm({
         </>
       )}
       <div className="panel-actions">
-        <button type="submit" className="primary" disabled={busy || !f.label.trim()}>{submitLabel}</button>
+        <button type="submit" className="primary" disabled={busy || !joinName(f.first, f.last)}>{submitLabel}</button>
         {onCancel && <button type="button" onClick={onCancel}>Anuluj</button>}
       </div>
     </form>
@@ -358,6 +376,10 @@ function AddRelationForm({
   const [gender, setGender] = useState<string>(kind === 'spouse' ? (person.gender === 'male' ? 'female' : 'male') : 'female');
   const [role, setRole] = useState('');
   const [coParentId, setCoParentId] = useState(person.spouses[0]?.id || '');
+  const suggested = suggestSurname(person, kind, nodes, coParentId || undefined);
+  // The surname follows the suggestion (e.g. a different co-parent) until it is edited by hand.
+  const [lastName, setLastName] = useState<string | null>(null);
+  const last = lastName ?? suggested;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const listId = `rel-options-${kind}`;
 
@@ -397,9 +419,12 @@ function AddRelationForm({
 
   const submit = () => {
     if (picked) return onSubmit({ existingId: picked.id }, coParentId || undefined);
-    const label = query.trim();
-    if (!label) return;
-    onSubmit({ fields: { label, gender: gender as Person['gender'], role: role.trim() || undefined } as any }, coParentId || undefined);
+    const label = joinName(query, last);
+    if (!query.trim()) return;
+    onSubmit(
+      { fields: { label, firstName: query.trim(), lastName: last.trim(), gender: gender as Person['gender'], role: role.trim() || undefined } as any },
+      coParentId || undefined,
+    );
   };
 
   const showList = open && !picked && matches.length > 0;
@@ -417,7 +442,7 @@ function AddRelationForm({
 
       <div className="combo">
         <label>
-          Imię i nazwisko
+          Imię
           <input
             role="combobox"
             aria-expanded={showList}
@@ -474,9 +499,14 @@ function AddRelationForm({
         <>
           {query.trim() && (
             <p className="combo-note">
-              {matches.length ? 'Wybierz kogoś z listy albo dodaj nową osobę o tym imieniu.' : 'Nikt w drzewie nie pasuje. Zostanie dodana nowa osoba.'}
+              {matches.length ? 'Wybierz kogoś z listy albo dodaj nową osobę.' : 'Nikt w drzewie nie pasuje. Zostanie dodana nowa osoba.'}
             </p>
           )}
+          <label>
+            Nazwisko
+            <input value={last} onChange={e => setLastName(e.target.value)} autoComplete="off" placeholder="np. Kowalska" />
+          </label>
+          {suggested && last === suggested && <p className="combo-note subtle">Nazwisko podpowiedziane z rodziny. Możesz je zmienić.</p>}
           <label>
             Płeć
             <select value={gender} onChange={e => setGender(e.target.value)}>
@@ -522,26 +552,43 @@ function resizeImage(file: File, size: number): Promise<string> {
 }
 
 /**
- * A birth or death date picked from the calendar, so dates are always stored the same way (ISO).
- * An older entry written by hand (a year alone, words, Roman numerals) stays as it is until a date is picked.
+ * A birth or death date from three short lists: day, month and year. The year alone is enough
+ * (often all that is known); the format is always the same. An older entry written by hand stays
+ * as it is until a year is picked.
  */
 function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const parsed = parseDate(value);
-  const iso = parsed?.kind === 'date' ? parsed.value : '';
-  const legacy = value.trim() !== '' && !iso;
-  const today = new Date().toISOString().slice(0, 10);
-  const id = useId();
+  const parts = dateParts(value);
+  const legacy = value.trim() !== '' && !parseDate(value);
+  const thisYear = new Date().getFullYear();
+  const years = useMemo(() => Array.from({ length: thisYear - 1700 + 1 }, (_, i) => String(thisYear - i)), [thisYear]);
+  const days = daysIn(parts.m, parts.y);
+  const set = (k: 'd' | 'm' | 'y', v: string) => {
+    const next = { ...parts, [k]: v };
+    if (+next.d > daysIn(next.m, next.y)) next.d = '';
+    onChange(joinDate(next.d, next.m, next.y));
+  };
 
   return (
-    <div className="date-field">
-      <label htmlFor={id}>{label}</label>
-      <span className="date-input">
-        <input id={id} type="date" min="1000-01-01" max={today} value={iso} onChange={e => onChange(e.target.value)} />
-        {value && (
-          <button type="button" className="link-btn" onClick={() => onChange('')}>Wyczyść</button>
-        )}
-      </span>
-      {legacy && <p className="date-legacy">Wcześniej wpisano: „{value}”. Wybierz datę z kalendarza, aby to zastąpić.</p>}
-    </div>
+    <fieldset className="date-field">
+      <legend>{label}</legend>
+      <div className="date-selects">
+        <select aria-label={`${label}: dzień`} value={parts.d} disabled={!parts.m} onChange={e => set('d', e.target.value)}>
+          <option value="">dzień</option>
+          {Array.from({ length: days }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}
+        </select>
+        <select aria-label={`${label}: miesiąc`} value={parts.m} disabled={!parts.y} onChange={e => set('m', e.target.value)}>
+          <option value="">miesiąc</option>
+          {MONTH_NAMES.map((n, i) => <option key={n} value={String(i + 1)}>{n}</option>)}
+        </select>
+        <select aria-label={`${label}: rok`} value={parts.y} onChange={e => set('y', e.target.value)}>
+          <option value="">rok</option>
+          {years.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+      {value && (
+        <button type="button" className="link-btn date-clear" onClick={() => onChange('')}>Wyczyść</button>
+      )}
+      {legacy && <p className="date-legacy">Wcześniej wpisano: „{value}”. Wybierz rok (i jeśli wiesz, miesiąc i dzień), aby to zastąpić.</p>}
+    </fieldset>
   );
 }

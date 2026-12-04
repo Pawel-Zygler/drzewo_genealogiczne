@@ -5,6 +5,8 @@ import type { ExtNode } from './familyTree';
 // relatives-tree needs to lay the tree out without errors.
 
 export type Person = ExtNode & {
+  firstName?: string;
+  lastName?: string;
   born?: string;
   died?: string;
   notes?: string;
@@ -12,7 +14,7 @@ export type Person = ExtNode & {
 
 export type RelKind = 'parent' | 'child' | 'spouse' | 'sibling';
 
-export type PersonFields = Partial<Pick<Person, 'label' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes'>>;
+export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes'>>;
 
 type RelList = 'parents' | 'children' | 'spouses' | 'siblings';
 

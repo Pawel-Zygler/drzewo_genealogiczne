@@ -120,7 +120,7 @@ export class View {
   async addNewRelative(kind: Kind, label: string, opts: { gender?: Gender; coParent?: string; role?: string } = {}) {
     await this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true }).click();
     if (opts.coParent !== undefined) await this.panel.getByLabel('Drugi rodzic').selectOption({ label: opts.coParent });
-    await this.panel.getByLabel('Imię i nazwisko').fill(label);
+    await fillName(this.panel, label);
     if (opts.gender) await this.panel.getByLabel('Płeć').selectOption(opts.gender === 'male' ? 'Mężczyzna' : 'Kobieta');
     if (opts.role) await this.panel.getByLabel('Kim jest (opis)').fill(opts.role);
     await this.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
@@ -130,7 +130,7 @@ export class View {
   /** Connect someone who is already in the tree. */
   async linkExisting(kind: Kind, option: string, coParent?: string) {
     await this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true }).click();
-    const box = this.panel.getByRole('combobox', { name: 'Imię i nazwisko' });
+    const box = this.panel.getByRole('combobox', { name: 'Imię' });
     await box.fill(option.replace(/ \(.*$/, ''));
     await this.panel.getByRole('option', { name: option, exact: true }).click();
     await expect(this.panel.getByRole('button', { name: 'Połącz' })).toBeVisible();
@@ -142,7 +142,7 @@ export class View {
   /** Options offered when connecting someone already in the tree. */
   async existingCandidates(kind: Kind) {
     await this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true }).click();
-    await this.panel.getByRole('combobox', { name: 'Imię i nazwisko' }).focus();
+    await this.panel.getByRole('combobox', { name: 'Imię' }).focus();
     const list = this.panel.getByRole('listbox', { name: 'Osoby już w drzewie' });
     const opts = (await list.count()) ? await list.getByRole('option').allTextContents() : [];
     await this.panel.getByRole('button', { name: 'Anuluj' }).click();
@@ -215,4 +215,20 @@ export function png(rgb: [number, number, number], size = 64) {
     chunk('IDAT', deflateSync(raw)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/** Fill the separate "Imię" and "Nazwisko" fields from a full name (surname = last word). */
+export async function fillName(panel: Locator, full: string) {
+  const words = full.trim().split(/\s+/);
+  const [first, last] = words.length > 1 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : [full, ''];
+  await panel.getByLabel('Imię', { exact: true }).fill(first);
+  await panel.getByLabel('Nazwisko', { exact: true }).fill(last);
+}
+
+/** Pick a birth or death date ("1936", "1936-05" or "1936-05-12") from the day, month and year lists. */
+export async function setDate(panel: Locator, label: 'Urodzenie' | 'Śmierć', value: string) {
+  const [y, m, d] = value.split('-');
+  await panel.getByLabel(`${label}: rok`).selectOption(y);
+  if (m) await panel.getByLabel(`${label}: miesiąc`).selectOption(String(+m));
+  if (d) await panel.getByLabel(`${label}: dzień`).selectOption(String(+d));
 }
