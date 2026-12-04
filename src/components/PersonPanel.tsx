@@ -14,6 +14,7 @@ import {
 } from '../data/treeOps';
 import type { Photos, TreeStore } from '../data/store';
 import { avatarUrl } from './PersonNode';
+import Icon from './Icon';
 
 type Props = {
   /** null = adding a brand new, unconnected person */
@@ -23,6 +24,8 @@ type Props = {
   store: TreeStore;
   onSelect: (id: string | null) => void;
   onFocus: (id: string) => void;
+  /** Hide "Pokaż drzewo tej osoby" when the view already centres on this person. */
+  canFocus?: boolean;
   onError: (msg: string) => void;
 };
 
@@ -40,7 +43,7 @@ const GROUPS: { key: 'parents' | 'spouses' | 'siblings' | 'children'; title: str
   { key: 'children', title: 'Dzieci' },
 ];
 
-export default function PersonPanel({ personId, nodes, photos, store, onSelect, onFocus, onError }: Props) {
+export default function PersonPanel({ personId, nodes, photos, store, onSelect, onFocus, onError, canFocus = true }: Props) {
   const person = personId ? nodes.find(n => n.id === personId) || null : null;
   const readOnly = !!store.readOnly;
   const [mode, setMode] = useState<'view' | 'edit' | { add: RelKind }>(personId ? 'view' : 'edit');
@@ -168,18 +171,27 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
       {person && mode === 'view' && (
         <>
           <div className="panel-actions">
-            {!readOnly && <button onClick={() => setMode('edit')}>✏️ Edytuj dane</button>}
-            <button onClick={() => onFocus(person.id)}>🎯 Pokaż drzewo tej osoby</button>
+            {!readOnly && <button onClick={() => setMode('edit')}><Icon name="edit" /> Edytuj dane</button>}
+            {canFocus && (
+              <button
+                onClick={() => {
+                  onFocus(person.id);
+                  onSelect(null); // close the panel so the re-centred tree is visible, on phones too
+                }}
+              >
+                <Icon name="tree" /> Pokaż drzewo tej osoby
+              </button>
+            )}
           </div>
 
           {person.notes && <p className="notes">{person.notes}</p>}
 
           {!readOnly && <h3>Dodaj</h3>}
           {!readOnly && <div className="panel-actions">
-            <button onClick={() => setMode({ add: 'parent' })} disabled={person.parents.length >= MAX_PARENTS}>+ Rodzica</button>
-            <button onClick={() => setMode({ add: 'spouse' })}>+ Małżonka</button>
-            <button onClick={() => setMode({ add: 'child' })}>+ Dziecko</button>
-            <button onClick={() => setMode({ add: 'sibling' })}>+ Rodzeństwo</button>
+            <button aria-label="Dodaj rodzica" onClick={() => setMode({ add: 'parent' })} disabled={person.parents.length >= MAX_PARENTS}><Icon name="plus" /> Rodzica</button>
+            <button aria-label="Dodaj małżonka" onClick={() => setMode({ add: 'spouse' })}><Icon name="plus" /> Małżonka</button>
+            <button aria-label="Dodaj dziecko" onClick={() => setMode({ add: 'child' })}><Icon name="plus" /> Dziecko</button>
+            <button aria-label="Dodaj rodzeństwo" onClick={() => setMode({ add: 'sibling' })}><Icon name="plus" /> Rodzeństwo</button>
           </div>}
 
           {GROUPS.map(g => {

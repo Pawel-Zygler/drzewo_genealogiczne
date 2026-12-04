@@ -6,7 +6,7 @@ test.describe('Wokół osoby: profil', () => {
     const v = await openView(page, KOWALSCY);
     await v.goTo('żona', 'Anna Kowalska');
     await v.openPanel();
-    await v.panel.getByRole('button', { name: '✏️ Edytuj dane' }).click();
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
     await v.panel.getByLabel('Imię i nazwisko').fill('Anna Kowalska z d. Nowak');
     await v.panel.getByLabel('Kim jest (opis)').fill('Babcia ze strony mamy');
     await v.panel.getByLabel('Urodzenie').fill('1931');
@@ -33,7 +33,7 @@ test.describe('Wokół osoby: profil', () => {
   test('wyczyszczenie pól i zmiana płci', async ({ page }) => {
     const v = await openView(page, KOWALSCY);
     await v.openPanel();
-    const edit = async () => v.panel.getByRole('button', { name: '✏️ Edytuj dane' }).click();
+    const edit = async () => v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
     await edit();
     await v.panel.getByLabel('Kim jest (opis)').fill('Dziadek');
     await v.panel.getByLabel('Osoba nie żyje').check();
@@ -61,7 +61,7 @@ test.describe('Wokół osoby: profil', () => {
   test('anulowanie edycji niczego nie zmienia', async ({ page }) => {
     const v = await openView(page, KOWALSCY);
     await v.openPanel();
-    await v.panel.getByRole('button', { name: '✏️ Edytuj dane' }).click();
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
     await v.panel.getByLabel('Imię i nazwisko').fill('Ktoś Inny');
     await v.panel.getByRole('button', { name: 'Anuluj' }).click();
     await expect(v.panel.getByRole('heading', { name: 'Jan Kowalski (Ty)' })).toBeVisible();
@@ -72,7 +72,7 @@ test.describe('Wokół osoby: profil', () => {
   test('bez imienia nie da się zapisać', async ({ page }) => {
     const v = await openView(page, KOWALSCY);
     await v.openPanel();
-    await v.panel.getByRole('button', { name: '✏️ Edytuj dane' }).click();
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
     await v.panel.getByLabel('Imię i nazwisko').fill('   ');
     await expect(v.panel.getByRole('button', { name: 'Zapisz' })).toBeDisabled();
   });
@@ -90,9 +90,9 @@ test.describe('Wokół osoby: dodanie osoby', () => {
 
     // The panel switches to the new person, ready to add relatives.
     await expect(v.panel.getByRole('heading', { name: 'Stefan Nowak' })).toBeVisible();
-    await expect(v.panel.getByRole('button', { name: '+ Rodzica' })).toBeVisible();
-    await v.panel.getByRole('button', { name: '🎯 Pokaż drzewo tej osoby' }).click();
-    await v.closePanel();
+    await expect(v.panel.getByRole('button', { name: 'Dodaj rodzica' })).toBeVisible();
+    await v.panel.getByRole('button', { name: 'Pokaż drzewo tej osoby' }).click();
+    await expect(v.panel).toBeHidden();
     await expect(v.focusName).toHaveText('Stefan Nowak');
     await expect(v.focus).toContainText('ur. 1990');
     await expect(page.getByText('Ta osoba nie ma jeszcze w drzewie żadnych krewnych.')).toBeVisible();

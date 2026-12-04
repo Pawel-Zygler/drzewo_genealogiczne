@@ -70,10 +70,10 @@ for (const kind of KINDS) {
 
     test(`anulowanie dodawania: ${kind}`, async ({ page }) => {
       const v = await openZenon(page);
-      await v.panel.getByRole('button', { name: { parent: '+ Rodzica', spouse: '+ Małżonka', child: '+ Dziecko', sibling: '+ Rodzeństwo' }[kind], exact: true }).click();
+      await v.panel.getByRole('button', { name: { parent: 'Dodaj rodzica', spouse: 'Dodaj małżonka', child: 'Dodaj dziecko', sibling: 'Dodaj rodzeństwo' }[kind], exact: true }).click();
       await v.panel.getByLabel('Imię i nazwisko').fill('Nikt');
       await v.panel.getByRole('button', { name: 'Anuluj' }).click();
-      await expect(v.panel.getByRole('button', { name: '+ Rodzica' })).toBeVisible();
+      await expect(v.panel.getByRole('button', { name: 'Dodaj rodzica' })).toBeVisible();
       expect((await v.saved()).nodes).toHaveLength(KOWALSCY.length);
     });
   });
@@ -81,12 +81,12 @@ for (const kind of KINDS) {
 
 test('małżonek domyślnie dostaje przeciwną płeć', async ({ page }) => {
   const v = await openZenon(page);
-  await v.panel.getByRole('button', { name: '+ Małżonka' }).click();
+  await v.panel.getByRole('button', { name: 'Dodaj małżonka' }).click();
   await expect(v.panel.getByLabel('Płeć')).toHaveValue('female');
   await v.panel.getByRole('button', { name: 'Anuluj' }).click();
   await v.closePanel();
   await v.search('Ola');
   await v.openPanel();
-  await v.panel.getByRole('button', { name: '+ Małżonka' }).click();
+  await v.panel.getByRole('button', { name: 'Dodaj małżonka' }).click();
   await expect(v.panel.getByLabel('Płeć')).toHaveValue('male');
 });

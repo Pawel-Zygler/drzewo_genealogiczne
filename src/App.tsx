@@ -4,6 +4,7 @@ import ChalkboardTree from './components/ChalkboardTree';
 import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
 import SnapshotPicker, { dayLabel } from './components/SnapshotPicker';
+import TreeHeader from './components/TreeHeader';
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
 // Ids stay as they were (links with ?widok=N keep working); the order is the one shown in the header.
@@ -79,10 +80,7 @@ function App() {
   return (
     <div className={`app-container v${version}`}>
       <header className="header">
-        <div className="header-text">
-          <h1>Drzewo Genealogiczne</h1>
-          <p>Historia naszej rodziny. {version === '4' ? 'Kliknij krewnego, aby przejść do jego najbliższych.' : 'Kliknij na osobę, aby ją edytować lub dodać krewnych.'}</p>
-        </div>
+        <TreeHeader store={viewStore} />
         <nav className="version-switch" aria-label="Wersja widoku">
           {VERSIONS.map(v => (
             <button
