@@ -30,26 +30,26 @@ function About({ store }: { store: TreeStore }) {
     <>
       <p className="header-about">
         {s.families_named.length ? `Rodziny ${joinPl(s.families_named)}. ` : ''}
-        Kliknij osobę, aby zobaczyć szczegóły albo dopisać krewnych.
+        <span className="header-hint">Kliknij osobę, aby zobaczyć szczegóły albo dopisać krewnych.</span>
       </p>
       <ul className="header-stats" aria-label="Drzewo w liczbach">
         {items.map(([n, label]) => (
           <li key={label}>
-            <strong>{n}</strong> {label}
+            <strong>{n}</strong> <span>{label}</span>
           </li>
         ))}
         {s.ancestors.length > 0 && (
-          <li>
+          <li className="extra">
             najstarsi przodkowie: <strong>{joinPl(s.ancestors.map(p => p.label))}</strong>
           </li>
         )}
         {s.oldest && s.youngest && (
-          <li title={`Daty urodzenia są wpisane u ${s.dated} z ${s.people} osób`}>
+          <li className="extra" title={`Daty urodzenia są wpisane u ${s.dated} z ${s.people} osób`}>
             najstarszy: <strong>{s.oldest.year}</strong> {s.oldest.person.label}
           </li>
         )}
         {s.youngest && (
-          <li title={`Daty urodzenia są wpisane u ${s.dated} z ${s.people} osób`}>
+          <li className="extra" title={`Daty urodzenia są wpisane u ${s.dated} z ${s.people} osób`}>
             najmłodszy: <strong>{s.youngest.year}</strong> {s.youngest.person.label}
           </li>
         )}
