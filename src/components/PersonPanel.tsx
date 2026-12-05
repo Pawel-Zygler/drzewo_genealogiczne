@@ -61,6 +61,8 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
   const readOnly = !!store.readOnly;
   const [mode, setMode] = useState<'view' | 'edit' | { add: RelKind }>(personId && !startInEdit ? 'view' : 'edit');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Opening the form from "+ data ślubu" scrolls it to the weddings.
+  const [jumpTo, setJumpTo] = useState<'weddings' | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   // Unlinking and removing a photo are tucked away (they used to sit right under the name) and can be undone.
@@ -74,6 +76,7 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
 
   useEffect(() => {
     setMode(personId && !startInEdit ? 'view' : 'edit');
+    setJumpTo(null);
     setConfirmDelete(false);
     setUnlinking(false);
   }, [personId, startInEdit]);
@@ -170,7 +173,8 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
           initial={person || undefined}
           submitLabel={person ? 'Zapisz' : 'Dodaj osobę'}
           busy={busy}
-          onCancel={() => (person ? setMode('view') : onSelect(null))}
+          onCancel={() => { setJumpTo(null); person ? setMode('view') : onSelect(null); }}
+          jumpToWeddings={jumpTo === 'weddings'}
           spouses={person ? person.spouses.map(r => byId.get(r.id)).filter((p): p is Person => !!p) : []}
           onSubmit={(fields, weddings) =>
             run(async () => {
@@ -218,7 +222,7 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
       {person && mode === 'view' && (
         <>
           <div className="panel-actions">
-            {!readOnly && <button onClick={() => setMode('edit')}><Icon name="edit" /> Edytuj dane</button>}
+            {!readOnly && <button onClick={() => { setJumpTo(null); setMode('edit'); }}><Icon name="edit" /> Edytuj dane</button>}
             {canFocus && (
               <button
                 onClick={() => {
@@ -264,6 +268,11 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
                             )}
                           </span>
                         </button>
+                        {g.key === 'spouses' && !readOnly && !unlinking && !marriageOf(person, other.id) && (
+                          <button className="link-btn wedding-add" onClick={() => { setJumpTo('weddings'); setMode('edit'); }}>
+                            + data ślubu
+                          </button>
+                        )}
                         {!readOnly && unlinking && <button
                           className="rel-remove"
                           title="Usuń to powiązanie (osoba zostaje w drzewie)"
@@ -331,6 +340,7 @@ function PersonForm({
   onCancel,
   compact,
   spouses = [],
+  jumpToWeddings = false,
 }: {
   initial?: Partial<Person>;
   submitLabel: string;
@@ -340,7 +350,12 @@ function PersonForm({
   compact?: boolean;
   /** The person's spouses, each with a wedding date and place to fill in. */
   spouses?: Person[];
+  jumpToWeddings?: boolean;
 }) {
+  const weddingsRef = useRef<HTMLFieldSetElement>(null);
+  useEffect(() => {
+    if (jumpToWeddings) weddingsRef.current?.scrollIntoView({ block: 'center' });
+  }, [jumpToWeddings]);
   const name = splitName({ label: initial?.label || '', firstName: initial?.firstName, lastName: initial?.lastName });
   const [f, setF] = useState({
     first: name.first,
@@ -445,17 +460,17 @@ function PersonForm({
           <label className="check">
             <input type="checkbox" checked={f.deceased} onChange={set('deceased')} /> Osoba nie żyje
           </label>
-          {(f.deceased || f.died || deathPlace || f.burial) && (
-            <>
-              <PlaceField label="Miejsce śmierci" value={deathPlace} onChange={setDeathPlace} />
-              <label>
-                Miejsce pochówku
-                <input value={f.burial} onChange={set('burial')} autoComplete="off" placeholder="np. Cmentarz w Słomczynie" />
-              </label>
-            </>
+          {/* Always shown (they used to wait for "Osoba nie żyje", so nobody found them). */}
+          <PlaceField label="Miejsce śmierci" value={deathPlace} onChange={setDeathPlace} />
+          <label>
+            Miejsce pochówku (cmentarz)
+            <input value={f.burial} onChange={set('burial')} autoComplete="off" placeholder="np. Cmentarz w Słomczynie" />
+          </label>
+          {!weddings.length && initial?.id && (
+            <p className="combo-note subtle wedding-hint">Datę i miejsce ślubu wpiszesz tutaj, gdy dodasz tej osobie małżonka (przycisk „+ Małżonka” w panelu).</p>
           )}
           {weddings.length > 0 && (
-            <fieldset className="weddings-field">
+            <fieldset className="weddings-field" ref={weddingsRef}>
               <legend>{weddings.length > 1 ? 'Śluby' : 'Ślub'}</legend>
               {weddings.map(w => {
                 const sp = spouses.find(s => s.id === w.spouseId);

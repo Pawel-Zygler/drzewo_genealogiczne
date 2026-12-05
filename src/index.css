@@ -1693,3 +1693,4 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 .app-container .weddings-field legend { font-size: 14px; color: var(--muted); font-weight: 500; padding: 0 6px; }
 .app-container .wedding-row { display: flex; flex-direction: column; gap: 8px; }
 .app-container .wedding-row + .wedding-row { border-top: 1px dashed var(--rule); padding-top: 10px; }
+.person-panel .rel-list .wedding-add { font-size: 13px; white-space: nowrap; margin-left: auto; }

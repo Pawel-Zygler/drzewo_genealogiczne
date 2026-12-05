@@ -86,3 +86,36 @@ test.describe('zasada 5: na telefonie nic nie wystaje poza ekran w bok', () => {
     });
   }
 });
+
+test.describe('zasada 10: pola ślubu i pochówku widać od razu', () => {
+  const PARA: SeedPerson[] = [
+    { id: 'pawel', label: 'Paweł Nowak', gender: 'male', spouses: m('ewa') },
+    { id: 'ewa', label: 'Ewa Nowak', gender: 'female', spouses: m('pawel') },
+  ];
+
+  test('miejsce pochówku jest w formularzu także u osoby nieoznaczonej jako zmarła', async ({ page }) => {
+    await seed(page, PARA);
+    await page.goto('?widok=4');
+    await page.locator('article.ff-focus').getByRole('button', { name: /Edytuj lub dodaj krewnych|Pokaż szczegóły/ }).click();
+    const panel = page.getByRole('complementary', { name: 'Szczegóły osoby' });
+    await panel.getByRole('button', { name: 'Edytuj dane' }).click();
+    await expect(panel.getByLabel('Osoba nie żyje')).not.toBeChecked();
+    await expect(panel.getByLabel('Miejsce pochówku (cmentarz)')).toBeVisible();
+    await expect(panel.getByRole('textbox', { name: 'Miejsce śmierci', exact: true })).toBeVisible();
+    await expect(panel.getByRole('group', { name: 'Ślub z: Ewa Nowak' })).toBeVisible();
+  });
+
+  test('„+ data ślubu” pod małżonkiem otwiera formularz na sekcji ślubu', async ({ page }) => {
+    await seed(page, PARA);
+    await page.goto('?widok=4');
+    await page.locator('article.ff-focus').getByRole('button', { name: /Edytuj lub dodaj krewnych|Pokaż szczegóły/ }).click();
+    const panel = page.getByRole('complementary', { name: 'Szczegóły osoby' });
+    await panel.getByRole('button', { name: '+ data ślubu' }).click();
+    const group = panel.getByRole('group', { name: 'Ślub z: Ewa Nowak' });
+    await expect(group).toBeInViewport();
+    await group.getByLabel('Ślub z: Ewa Nowak: rok').selectOption('1990');
+    await panel.getByRole('button', { name: 'Zapisz' }).click();
+    await expect(panel.getByText('ślub 1990')).toBeVisible();
+    await expect(panel.getByRole('button', { name: '+ data ślubu' })).toHaveCount(0);
+  });
+});
