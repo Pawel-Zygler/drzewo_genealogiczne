@@ -9,6 +9,8 @@ export type PlaceFields = {
   stops?: Place[];
   /** Where the person lives now (or lived last). */
   residence?: Place;
+  /** Where the person died. Not part of the route on the map. */
+  deathPlace?: Place;
 };
 
 export type RouteStep = { place: Place; kind: 'born' | 'stop' | 'now' };
@@ -191,5 +193,7 @@ export async function locate<T extends PlaceFields>(fields: T, fetcher: typeof f
     return hit ? { name: c.name, lat: round(hit.lat), lon: round(hit.lon) } : c;
   };
   const stops = await Promise.all((fields.stops || []).map(fix));
-  return { ...fields, birthPlace: await fix(fields.birthPlace), stops: cleanStops(stops), residence: await fix(fields.residence) };
+  const out = { ...fields, birthPlace: await fix(fields.birthPlace), stops: cleanStops(stops), residence: await fix(fields.residence) };
+  if ('deathPlace' in fields) out.deathPlace = await fix(fields.deathPlace);
+  return out;
 }

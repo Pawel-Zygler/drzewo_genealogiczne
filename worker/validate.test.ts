@@ -27,6 +27,15 @@ describe('checkPerson', () => {
     expect(checkPerson({ ...person, stops: olsztyn })).toMatch(/przystanków/);
     expect(checkPerson({ ...person, stops: Array(41).fill(olsztyn) })).toMatch(/przystanków/);
   });
+  it('accepts a death place, burial and weddings, and rejects broken ones', () => {
+    const ok = { ...person, deathPlace: { name: 'Opacz' }, burial: 'Cmentarz w Skolimowie', marriages: [{ spouseId: 'jan', date: '1832-07-21', place: 'Czernidła' }] };
+    expect(checkPerson(ok)).toBeNull();
+    expect(checkPerson({ ...person, deathPlace: 'Opacz' })).toMatch(/miejsce/);
+    expect(checkPerson({ ...person, burial: 7 })).toMatch(/pochówku/);
+    expect(checkPerson({ ...person, marriages: [{ spouseId: '<x>' }] })).toMatch(/ślubu/);
+    expect(checkPerson({ ...person, marriages: [{ spouseId: 'jan', place: 12 }] })).toMatch(/ślubu/);
+    expect(checkPerson({ ...person, marriages: {} })).toMatch(/ślubu/);
+  });
 });
 
 describe('checkPhoto', () => {

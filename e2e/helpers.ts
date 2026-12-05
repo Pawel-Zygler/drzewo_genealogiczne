@@ -229,7 +229,7 @@ export async function fillName(panel: Locator, full: string) {
 }
 
 /** Pick a birth or death date ("1936", "1936-05" or "1936-05-12") from the day, month and year lists. */
-export async function setDate(panel: Locator, label: 'Urodzenie' | 'Śmierć', value: string) {
+export async function setDate(panel: Locator, label: string, value: string) {
   const [y, m, d] = value.split('-');
   await panel.getByLabel(`${label}: rok`).selectOption(y);
   if (m) await panel.getByLabel(`${label}: miesiąc`).selectOption(String(+m));

@@ -30,11 +30,25 @@ export function checkPerson(p: unknown): string | null {
       return `Niepoprawne powiązanie w ${k}.`;
     }
   }
-  for (const k of ['birthPlace', 'residence'] as const) {
+  for (const k of ['birthPlace', 'residence', 'deathPlace'] as const) {
     if (o[k] !== undefined && !isPlace(o[k])) return 'Niepoprawne miejsce.';
   }
   if (o.stops !== undefined && !(Array.isArray(o.stops) && o.stops.length <= MAX_STOPS && o.stops.every(isPlace))) {
     return 'Niepoprawna lista przystanków.';
+  }
+  if (o.burial !== undefined && !(typeof o.burial === 'string' && o.burial.length <= 200)) return 'Niepoprawne miejsce pochówku.';
+  if (o.marriages !== undefined) {
+    const ok =
+      Array.isArray(o.marriages) &&
+      o.marriages.length <= 10 &&
+      o.marriages.every(m => {
+        if (!m || typeof m !== 'object' || Array.isArray(m)) return false;
+        const r = m as Record<string, unknown>;
+        if (typeof r.spouseId !== 'string' || !ID_RE.test(r.spouseId)) return false;
+        if (r.date !== undefined && !(typeof r.date === 'string' && r.date.length <= 40)) return false;
+        return r.place === undefined || (typeof r.place === 'string' && r.place.length <= 120);
+      });
+    if (!ok) return 'Niepoprawne dane ślubu.';
   }
   if (JSON.stringify(p).length > MAX_PERSON_BYTES) return 'Za dużo tekstu przy jednej osobie.';
   return null;

@@ -1686,3 +1686,10 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 @media (max-width: 640px) {
   .chronicle-reach { font-size: 0.8rem; padding: 1px 8px; }
 }
+/* Wedding under a spouse's name, burial under the dates. */
+.person-panel .rel-person .wedding-line { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+.person-panel .burial-line { margin-top: 2px; }
+.app-container .weddings-field { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.app-container .weddings-field legend { font-size: 14px; color: var(--muted); font-weight: 500; padding: 0 6px; }
+.app-container .wedding-row { display: flex; flex-direction: column; gap: 8px; }
+.app-container .wedding-row + .wedding-row { border-top: 1px dashed var(--rule); padding-top: 10px; }
