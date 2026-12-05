@@ -1663,3 +1663,20 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 @media (max-width: 640px) {
   .chalk .alt-toolbar .alt-field { flex: 1 1 150px; min-width: 150px; }
 }
+/* How far back the chronicle goes: a quiet pill next to the title, kept on phones too. */
+.header-title-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.chronicle-reach {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  background: rgba(30, 41, 64, 0.06);
+  border: 1px solid rgba(30, 41, 64, 0.12);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+  cursor: help;
+}
+@media (max-width: 640px) {
+  .chronicle-reach { font-size: 0.8rem; padding: 1px 8px; }
+}
