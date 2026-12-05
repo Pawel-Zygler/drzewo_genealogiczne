@@ -1574,3 +1574,84 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 .fan-root text { fill: var(--paper); font-family: var(--serif); font-weight: 700; font-size: 17px; pointer-events: none; }
 .fan-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 14px; color: var(--ink); }
 .fan-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--rule); }
+
+/* ---------- Version 7: Oś życia (lifelines) ---------- */
+.tl-view { --tl-name: 210px; }
+.tl-view .alt-field input { font: inherit; width: 84px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.tl-body { padding: 18px 24px 60px; }
+.tl-answer { max-width: 900px; margin: 0 0 14px; font-size: 16px; line-height: 1.5; }
+.tl-answer b { font-family: var(--serif); font-size: 22px; }
+.tl-grid { min-width: 640px; }
+.tl-axis { position: relative; height: 26px; margin-left: var(--tl-name); border-bottom: 1px solid var(--rule); cursor: pointer; }
+.tl-axis span { position: absolute; bottom: 4px; transform: translateX(-50%); font-size: 13px; color: var(--muted); }
+.tl-rows { position: relative; }
+.tl-history { position: absolute; top: 0; bottom: 0; left: var(--tl-name); right: 0; pointer-events: none; }
+.tl-era { position: absolute; top: 0; bottom: 0; background: rgba(168, 35, 46, 0.08); }
+.tl-era.tick { width: 2px; background: rgba(168, 35, 46, 0.35); }
+.tl-era b { position: absolute; top: 2px; left: 4px; font-size: 12px; font-weight: 700; color: var(--thread); white-space: nowrap; }
+.tl-year { position: absolute; top: -26px; bottom: 0; width: 0; border-left: 2px solid var(--ink); }
+.tl-row { display: grid; grid-template-columns: var(--tl-name) minmax(0, 1fr); align-items: center; height: 38px; }
+.tl-row:first-of-type { margin-top: 20px; }
+.tl-row.me .tl-name span { font-weight: 700; }
+.tl-name { display: flex; align-items: center; gap: 8px; min-width: 0; font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; padding: 0 10px 0 0; cursor: pointer; text-align: left; }
+.tl-name img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.tl-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-lane { position: relative; height: 100%; cursor: pointer; }
+.tl-life { position: absolute; top: 13px; height: 12px; padding: 0; border: 0; border-radius: 6px; background: var(--ink); cursor: pointer; }
+.tl-life.gone { background: #4c566b; }
+.tl-life.guess { background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 11px); }
+.tl-life.open { -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent); mask-image: linear-gradient(90deg, #000 55%, transparent); }
+.tl-life:hover, .tl-life:focus-visible { outline: 2px solid var(--thread); outline-offset: 2px; }
+.tl-age { position: absolute; top: 4px; transform: translateX(6px); font-size: 12px; font-weight: 700; color: var(--paper); background: var(--thread); border-radius: 4px; padding: 0 5px; line-height: 18px; pointer-events: none; }
+.tl-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); margin: 18px 0 0; }
+.tl-legend i { display: inline-block; width: 26px; height: 8px; border-radius: 4px; vertical-align: 1px; margin-right: 4px; background: var(--ink); }
+.tl-legend i.guess { background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 9px); }
+.tl-legend i.open { background: linear-gradient(90deg, var(--ink), transparent); }
+.tl-undated { margin-top: 14px; font-size: 15px; }
+.tl-undated summary { cursor: pointer; font-weight: 500; }
+.tl-undated p { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+.tl-undated .gaps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-undated .gaps-chips button { font: inherit; font-size: 13px; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; }
+@media (max-width: 640px) {
+  .tl-view { --tl-name: 120px; }
+  .tl-body { padding: 12px 12px 60px; }
+  .tl-grid { min-width: 560px; }
+  .tl-name { font-size: 13px; }
+  .tl-name img { display: none; }
+}
+
+/* ---------- Wokół osoby: Klepsydra (hourglass) ---------- */
+.hg { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px 60px; }
+.hg-row { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.hg-row h3 { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--muted); font-size: 16px; margin: 6px 0 6px; }
+.hg-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 1200px; }
+.hg-row + .hg-row { position: relative; }
+.hg-row + .hg-row::before { content: ''; display: block; width: 0; height: 14px; border-left: 1.6px solid var(--line); margin: 0 auto 2px; }
+.hg-card {
+  display: flex; align-items: center; gap: 8px; width: 190px; min-height: 52px; text-align: left;
+  font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+.hg-card:hover { border-color: var(--ink); }
+.hg-card img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.hg-card.gone img { filter: grayscale(1); }
+.hg-card span { display: flex; flex-direction: column; min-width: 0; }
+.hg-card strong { font-family: var(--serif); font-size: 15px; line-height: 1.15; }
+.hg-card em { font-family: var(--serif); font-size: 12.5px; }
+.hg-card small { font-size: 12.5px; color: var(--muted); }
+.hg-card.empty { justify-content: center; color: var(--muted); font-size: 13px; border-style: dashed; background: transparent; cursor: default; }
+.hg-gap { width: 190px; }
+.hg-card.me { width: 260px; min-height: 72px; border: 2px solid var(--thread); }
+.hg-card.me img { width: 52px; height: 52px; }
+.hg-card.me strong { font-size: 19px; }
+.hg-spouse { display: inline-flex; align-items: center; gap: 8px; }
+.hg-amp { font-family: var(--serif); font-style: italic; color: var(--muted); }
+.hg-more { font: inherit; font-size: 14px; color: var(--ink); background: none; border: 1px dashed var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+@media (max-width: 640px) {
+  .hg-card, .hg-gap { width: calc(50vw - 24px); }
+  .hg-card.me { width: calc(100vw - 32px); }
+  .hg-gap { display: none; }
+}
+.tl-rows { padding-top: 34px; }
+.tl-row:first-of-type { margin-top: 0; }
+.tl-era.tick b { top: 17px; }

@@ -4,6 +4,7 @@ import ChalkboardTree from './components/ChalkboardTree';
 import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
 import KinshipView from './components/KinshipView';
+import TimelineView from './components/TimelineView';
 import SnapshotPicker, { dayLabel } from './components/SnapshotPicker';
 import TreeHeader from './components/TreeHeader';
 import GapsPanel, { GapsButton } from './components/GapsPanel';
@@ -20,6 +21,7 @@ const VERSIONS = [
   { id: '4', label: 'Wokół osoby', title: 'Jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść', tab: true },
   { id: '3', label: 'Rodowód', title: 'Przodkowie jednej osoby: schemat albo wachlarz', tab: true },
   { id: '6', label: 'Pokrewieństwo', title: 'Jak dwie osoby są spokrewnione: nitka krewnych między nimi', tab: true },
+  { id: '7', label: 'Oś życia', title: 'Kto żył kiedy, na tle historii', tab: true },
   { id: '5', label: 'Mapa', title: 'Miejsca zamieszkania jednej osoby i droga między nimi', tab: true },
 ] as const;
 type Version = (typeof VERSIONS)[number]['id'];
@@ -145,6 +147,8 @@ function App() {
           <ChalkboardTree key={snapshotDay ?? 'live'} store={viewStore} layoutSwitch={layoutSwitch} />
         ) : version === '4' ? (
           <FamilyFocus key={snapshotDay ?? 'live'} store={viewStore} />
+        ) : version === '7' ? (
+          <TimelineView key={snapshotDay ?? 'live'} store={viewStore} />
         ) : version === '6' ? (
           <KinshipView key={snapshotDay ?? 'live'} store={viewStore} />
         ) : version === '3' ? (

@@ -61,3 +61,26 @@ test('Rodowód jako wachlarz: puste miejsce otwiera osobę, której brakuje rodz
   await page.reload();
   await expect(page.locator('svg.fan')).toBeVisible();
 });
+
+test('Oś życia: wiek wszystkich w wybranym roku', async ({ page }) => {
+  await seed(page, FAMILY.map(p => (p.id === 'marian' ? { ...p, born: '1928' } : p.id === 'zofia' ? { ...p, born: '1940' } : p)));
+  await page.goto('?widok=7');
+  await expect(page.locator('.tl-row')).toHaveCount(2);
+  await page.getByLabel('Rok').fill('1944');
+  await expect(page.locator('.tl-answer')).toContainText('Powstanie Warszawskie');
+  await expect(page.locator('.tl-answer')).toContainText('Marian 16 lat, Zofia 4 lata');
+  await expect(page.getByText('Bez roku urodzenia: 4 osoby')).toBeVisible();
+});
+
+test('Wokół osoby jako klepsydra: przodkowie w górę, potomkowie w dół', async ({ page }) => {
+  await seed(page, FAMILY);
+  await page.goto('?widok=4');
+  await page.getByRole('button', { name: 'Klepsydra' }).click();
+  await page.getByRole('region', { name: 'Wybrana osoba' }).waitFor();
+  await page.getByRole('button', { name: /Ola Kowalska/ }).first().click();
+  await expect(page.getByRole('region', { name: 'Rodzice' })).toContainText('Ewa Kowalska');
+  await expect(page.getByRole('region', { name: 'Dziadkowie' })).toContainText('Hanna Nowak');
+  await page.getByRole('region', { name: 'Rodzice' }).getByRole('button', { name: /Ewa Kowalska/ }).click();
+  await expect(page.getByRole('region', { name: 'Wybrana osoba' })).toContainText('Ewa Kowalska');
+  await expect(page.getByRole('region', { name: 'Dzieci' })).toContainText('Ola Kowalska');
+});
