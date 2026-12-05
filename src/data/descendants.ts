@@ -1,4 +1,5 @@
 import type { Person } from './treeOps';
+import { menFirst } from './kinship';
 
 // Layout for the "Tablica" view (version 2): a descendant chart that flows
 // downwards from a founding couple. Couples sit side by side joined by a heart,
@@ -102,32 +103,48 @@ function elbow(ax: number, ay: number, busY: number, cx: number, cy: number): st
   ].join(' ');
 }
 
+let isWoman: (id: string) => boolean = () => false;
+
+/** Man on the left, wife on the right: a woman born into the family stands to the right of
+ *  her husband(s), the nearest partner next to her; a man has his partner(s) to his right.
+ *  Returns how far right of the couple's first place the unit's own person stands. */
+function selfShift(u: Unit): number {
+  const womanFirst = isWoman(u.id) && u.spouses.length > 0 && u.spouses.every(s => !isWoman(s));
+  return womanFirst ? u.spouses.length * (D.NODE_W + D.COUPLE_GAP) : 0;
+}
+
 function place(u: Unit, left: number, top: number, out: DLayout, blood = true) {
   const A = D.AVATAR;
   const midY = top + A / 2;
   const coupleLeft = left + (u.width - u.coupleW) / 2;
   const px = coupleLeft + D.NODE_W / 2;
-  out.nodes.push({ id: u.id, x: px, y: top, blood });
+  const step = D.NODE_W + D.COUPLE_GAP;
+  const womanFirst = selfShift(u) > 0;
+  const selfX = px + selfShift(u);
+  const spouseX = (i: number) => (womanFirst ? selfX - (i + 1) * step : selfX + (i + 1) * step);
+  out.nodes.push({ id: u.id, x: selfX, y: top, blood });
 
   // Children with only this parent known hang from under the name, so the line never crosses the text.
-  const anchors: { x: number; y: number }[] = [{ x: px, y: top + D.NODE_H - 4 }];
+  const anchors: { x: number; y: number }[] = [{ x: selfX, y: top + D.NODE_H - 4 }];
   u.spouses.forEach((s, i) => {
-    const sx = px + (i + 1) * (D.NODE_W + D.COUPLE_GAP);
+    const sx = spouseX(i);
     out.nodes.push({ id: s, x: sx, y: top, blood: false });
-    out.lines.push(`M ${px + A / 2} ${midY} H ${sx - A / 2}`);
-    const hx = sx - (D.NODE_W + D.COUPLE_GAP) / 2;
+    out.lines.push(`M ${Math.min(selfX, sx) + A / 2} ${midY} H ${Math.max(selfX, sx) - A / 2}`);
+    const hx = (sx + (womanFirst ? sx + step : sx - step)) / 2;
     out.hearts.push({ x: hx, y: midY });
     anchors.push({ x: hx, y: midY + 9 });
   });
-  u.spouses.forEach((_, i) => anchors.push({ x: px + (i + 1) * (D.NODE_W + D.COUPLE_GAP), y: top + D.NODE_H - 4 }));
+  u.spouses.forEach((_, i) => anchors.push({ x: spouseX(i), y: top + D.NODE_H - 4 }));
 
   const childTop = top + D.ROW_H;
   const busY = top + D.NODE_H + (D.ROW_H - D.NODE_H) / 2;
   let cursor = left + (u.width - u.childrenW) / 2;
-  u.groups.forEach((group, k) => {
-    group.forEach(child => {
+  // Children go left to right in the order of the parent(s) they hang from, so lines don't cross.
+  const order = u.groups.map((_, k) => k).sort((a, b) => anchors[a].x - anchors[b].x || a - b);
+  order.forEach(k => {
+    u.groups[k].forEach(child => {
       const childCouple = cursor + (child.width - child.coupleW) / 2;
-      const cx = childCouple + D.NODE_W / 2;
+      const cx = childCouple + D.NODE_W / 2 + selfShift(child);
       out.lines.push(elbow(anchors[k].x, anchors[k].y, busY, cx, childTop));
       place(child, cursor, childTop, out);
       cursor += child.width + D.SIB_GAP;
@@ -148,7 +165,8 @@ export function founders(nodes: Person[]): { id: string; label: string; size: nu
     partners.forEach(s => taken.add(s));
     taken.add(n.id);
     const size = countDescendants(n.id, map);
-    const names = [n, ...partners.map(s => map.get(s)!)].map(p => p.label).join(' i ');
+    // "Jan i Jadwiga": the man is named first, as he stands on the left.
+    const names = menFirst([n, ...partners.map(s => map.get(s)!)]).map(p => p.label).join(' i ');
     res.push({ id: n.id, label: names, size });
   }
   return res.sort((a, b) => b.size - a.size);
@@ -173,6 +191,7 @@ function countDescendants(id: string, map: Map<string, Person>): number {
 export function layoutDescendants(nodes: Person[], rootId: string): DLayout {
   const map = new Map(nodes.map(n => [n.id, n]));
   const out: DLayout = { nodes: [], hearts: [], lines: [], titles: [], width: 0, height: 0 };
+  isWoman = id => String(map.get(id)?.gender) === 'female';
   const drawn = new Set<string>();
 
   const families: { unit: Unit; title: string }[] = [];

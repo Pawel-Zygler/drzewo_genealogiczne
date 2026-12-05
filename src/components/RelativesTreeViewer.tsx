@@ -97,23 +97,23 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
   const treeData = useMemo(() => {
     const rootId = activeRoot;
     if (!allNodes || allNodes.length === 0) return { clusters: [], width: 0, height: 0 };
+    // A person's family ("Paweł i dzieci", …): relatives-tree picks who belongs to it, and the
+    // same layout as the whole tree draws them, so couples, rows and lines follow the same rules
+    // (man on the left, lines under captions) in every filter.
+    let people = allNodes;
     if (rootId !== 'all') {
       try {
-        const res = calcTree(allNodes, { rootId });
-        return {
-          clusters: [{ res, offsetX: CANVAS_PADDING, offsetY: CANVAS_PADDING }],
-          width: res.canvas.width * HALF_W + CANVAS_PADDING * 2,
-          height: res.canvas.height * HALF_H + CANVAS_PADDING * 2,
-        };
+        const ids = new Set(calcTree(allNodes, { rootId }).nodes.map((n: { id: string }) => n.id));
+        people = allNodes.filter(n => ids.has(n.id));
       } catch (e) {
         console.error('Error calculating tree for root:', rootId, e);
       }
     }
 
-    // Default 'all' mode: one layout in which every person appears exactly once.
+    // Every person appears exactly once.
     // (Covering the family with person-centred relatives-tree layouts drew whole
     // branches twice, e.g. when an in-law's parent was added.)
-    const picked: any[] = layoutAll(allNodes).map(res => ({ ...res, rows: rowsFor(res, captionH) }));
+    const picked: any[] = layoutAll(people).map(res => ({ ...res, rows: rowsFor(res, captionH) }));
 
     const clusters: { res: any; offsetX: number; offsetY: number }[] = [];
 
