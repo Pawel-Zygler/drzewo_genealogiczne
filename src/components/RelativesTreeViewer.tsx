@@ -3,7 +3,7 @@ import calcTree from 'relatives-tree';
 import type { Person } from '../data/treeOps';
 import type { Photos, TreeStore } from '../data/store';
 import { layoutAll } from '../data/layout';
-import PersonNode from './PersonNode';
+import PersonNode, { PORTRAIT } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
@@ -20,6 +20,37 @@ const CLUSTER_GAP_X = 120;
 const CLUSTER_GAP_Y = 100;
 const MAX_ROW_WIDTH = 2400;
 const MIN_ZOOM = 0.2;
+// Whole-tree view: a row grows when a caption under someone is long, so the line
+// to the children always runs below every caption of the parents' row.
+const BAR_GAP = 14; // space between the lowest caption and the line to the children
+const PORTRAIT_TOP = NODE_HEIGHT / 2 - PORTRAIT / 2; // portrait's top edge inside a node
+const KID_GAP = 30; // space between that line and the children's portraits
+
+type Rows = { y: (half: number) => number; top: (half: number) => number; height: number };
+
+/** Pixel rows for a whole-tree cluster (rows are 2 half-units apart; odd y = node centre, even y = line to the children,
+ *  odd + .5 = under the captions). */
+function rowsFor(res: { nodes: { id: string; top: number }[]; canvas: { height: number } }, captionH: Record<string, number>): Rows {
+  const n = Math.max(1, res.canvas.height / 2);
+  const bottom = new Array(n).fill(NODE_HEIGHT - BAR_GAP);
+  res.nodes.forEach(nd => {
+    const r = nd.top / 2;
+    if (captionH[nd.id]) bottom[r] = Math.max(bottom[r], captionH[nd.id]);
+  });
+  const rowY = [0];
+  const barY = [0];
+  for (let r = 1; r < n; r++) {
+    barY[r] = rowY[r - 1] + bottom[r - 1] + BAR_GAP;
+    rowY[r] = Math.max(rowY[r - 1] + NODE_HEIGHT, barY[r] + KID_GAP - PORTRAIT_TOP);
+  }
+  return {
+    // .5 = just under the captions of that row (where a single parent's line starts).
+    y: half =>
+      half % 1 ? rowY[Math.floor(half / 2)] + bottom[Math.floor(half / 2)] + 4 : half % 2 ? rowY[(half - 1) / 2] + NODE_HEIGHT / 2 : barY[half / 2],
+    top: half => rowY[half / 2],
+    height: rowY[n - 1] + Math.max(NODE_HEIGHT, bottom[n - 1]),
+  };
+}
 const MAX_ZOOM = 1.5;
 
 export default function RelativesTreeViewer({ store, layoutSwitch }: { store: TreeStore; layoutSwitch?: ReactNode }) {
@@ -32,6 +63,9 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
   // undefined = panel closed, null = adding a new unconnected person
   const [selectedId, setSelectedId] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  // Measured height of each person's portrait + caption (unscaled px), for the whole-tree rows.
+  const [captionH, setCaptionH] = useState<Record<string, number>>({});
+  const canvasRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const offNodes = store.subscribe(setAllNodes, e => {
@@ -79,7 +113,7 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
     // Default 'all' mode: one layout in which every person appears exactly once.
     // (Covering the family with person-centred relatives-tree layouts drew whole
     // branches twice, e.g. when an in-law's parent was added.)
-    const picked: any[] = layoutAll(allNodes);
+    const picked: any[] = layoutAll(allNodes).map(res => ({ ...res, rows: rowsFor(res, captionH) }));
 
     const clusters: { res: any; offsetX: number; offsetY: number }[] = [];
 
@@ -92,7 +126,7 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
 
     picked.forEach(res => {
       const clusterW = res.canvas.width * HALF_W;
-      const clusterH = res.canvas.height * HALF_H;
+      const clusterH = res.rows.height;
 
       if (cursorX > CANVAS_PADDING && cursorX + clusterW > MAX_ROW_WIDTH) {
         cursorX = CANVAS_PADDING;
@@ -112,7 +146,20 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
       width: maxWidth + CANVAS_PADDING,
       height: cursorY + rowHeight + CANVAS_PADDING,
     };
-  }, [activeRoot, allNodes]);
+  }, [activeRoot, allNodes, captionH]);
+
+  // Measure captions after each render; only a real change triggers another layout.
+  useLayoutEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const next: Record<string, number> = {};
+    el.querySelectorAll<HTMLElement>('[data-node-id]').forEach(n => {
+      const inner = n.firstElementChild as HTMLElement | null;
+      if (inner) next[n.dataset.nodeId!] = Math.ceil(inner.offsetHeight);
+    });
+    const keys = Object.keys(next);
+    if (keys.length && keys.some(k => next[k] !== captionH[k])) setCaptionH(prev => ({ ...prev, ...next }));
+  });
 
   // Scale the tree so its full width fits the visible area (never enlarging past 100%).
   const widthRef = useRef(0);
@@ -173,7 +220,7 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
       <div ref={scrollRef} className="alt-scroll">
         {/* Sized to the zoomed tree so scrollbars match what is actually visible */}
         <div style={{ width: `${treeData.width * zoom}px`, height: `${treeData.height * zoom}px`, position: 'relative' }}>
-          <div style={{
+          <div ref={canvasRef} style={{
             transform: `scale(${zoom})`,
             transformOrigin: 'top left',
             width: `${treeData.width}px`,
@@ -185,7 +232,9 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
             {treeData.clusters.map((cluster, cIdx) => {
               const { res, offsetX, offsetY } = cluster;
               const clusterW = res.canvas.width * HALF_W;
-              const clusterH = res.canvas.height * HALF_H;
+              const rows: Rows | undefined = res.rows;
+              const clusterH = rows ? rows.height : res.canvas.height * HALF_H;
+              const py = (half: number) => (rows ? rows.y(half) : half * HALF_H);
               return (
                 <div key={cIdx} style={{ position: 'absolute', left: `${offsetX}px`, top: `${offsetY}px`, width: `${clusterW}px`, height: `${clusterH}px` }}>
                   {/* Connectors: relatives-tree gives them in the same half-unit grid as the nodes */}
@@ -198,9 +247,9 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
                       <line
                         key={idx}
                         x1={x1 * HALF_W}
-                        y1={y1 * HALF_H}
+                        y1={py(y1)}
                         x2={x2 * HALF_W}
-                        y2={y2 * HALF_H}
+                        y2={py(y2)}
                         stroke="var(--line)"
                         strokeWidth="1.6"
                         strokeLinecap="round"
@@ -219,11 +268,12 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
                       <div
                         key={node.id}
                         className="tree-node"
+                        data-node-id={node.id}
                         onClick={() => setSelectedId(node.id)}
                         style={{
                           position: 'absolute',
                           left: `${node.left * HALF_W}px`,
-                          top: `${node.top * HALF_H}px`,
+                          top: `${rows ? rows.top(node.top) : node.top * HALF_H}px`,
                           width: `${NODE_WIDTH}px`,
                           height: `${NODE_HEIGHT}px`,
                           zIndex: 2,

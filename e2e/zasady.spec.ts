@@ -119,3 +119,96 @@ test.describe('zasada 10: pola ślubu i pochówku widać od razu', () => {
     await expect(panel.getByRole('button', { name: '+ data ślubu' })).toHaveCount(0);
   });
 });
+
+test.describe('zasada 11: aplikacja otwiera się na Drzewie, w trybie „Całość”, z filtrem „Wszystkie rodziny”', () => {
+  const RODZINA: SeedPerson[] = [
+    { id: 'pawel', label: 'Paweł Nowak', gender: 'male', spouses: m('ewa'), children: r('tosia') },
+    { id: 'ewa', label: 'Ewa Nowak', gender: 'female', spouses: m('pawel'), children: r('tosia') },
+    { id: 'tosia', label: 'Tosia Nowak', gender: 'female', parents: r('pawel', 'ewa') },
+  ];
+  const expectDefault = async (page: import('@playwright/test').Page) => {
+    await expect(page.getByRole('navigation', { name: 'Widok drzewa' }).getByRole('button', { name: 'Drzewo' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: 'Układ drzewa' }).getByRole('button', { name: 'Całość' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Wszystkie rodziny' })).toHaveAttribute('aria-pressed', 'true');
+  };
+
+  test('pierwsza wizyta bez parametrów', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('./');
+    await expectDefault(page);
+  });
+
+  test('widok zapamiętany w przeglądarce nie nadpisuje domyślnego', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.addInitScript(() => localStorage.setItem('drzewo.widok', '4'));
+    await page.goto('./');
+    await expectDefault(page);
+  });
+
+  test('jawny ?widok w linku dalej działa, a po przełączeniu odświeżenie zostaje w wybranym widoku', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('?widok=2');
+    const tabs = page.getByRole('navigation', { name: 'Widok drzewa' });
+    await expect(page.getByRole('group', { name: 'Układ drzewa' }).getByRole('button', { name: 'Rodami' })).toHaveAttribute('aria-pressed', 'true');
+    await tabs.getByRole('button', { name: 'Rodowód' }).click();
+    await expect(page).toHaveURL(/widok=3/);
+    await page.reload();
+    await expect(tabs.getByRole('button', { name: 'Rodowód' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+test.describe('zasada 12: w widoku „Całość” mężczyzna stoi po lewej, żona po prawej', () => {
+  // Wife written first in the data and a daughter born into the family married to a man from outside.
+  const RODZINA: SeedPerson[] = [
+    { id: 'jadwiga', label: 'Jadwiga Wiewióra', gender: 'female', spouses: m('jan'), children: r('zofia', 'piotr') },
+    { id: 'jan', label: 'Jan Wiewióra', gender: 'male', spouses: m('jadwiga'), children: r('zofia', 'piotr') },
+    { id: 'zofia', label: 'Zofia Wiewióra', gender: 'female', parents: r('jan', 'jadwiga'), spouses: m('adam') },
+    { id: 'adam', label: 'Adam Nowak', gender: 'male', spouses: m('zofia') },
+    { id: 'piotr', label: 'Piotr Wiewióra', gender: 'male', parents: r('jan', 'jadwiga') },
+  ];
+  test('najstarszy mężczyzna z lewej, jego żona z prawej w tym samym rzędzie; tak samo w każdej parze', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('?widok=1');
+    const box = async (name: string) => (await page.getByRole('img', { name, exact: true }).boundingBox())!;
+    const [jan, jadwiga, adam, zofia] = [await box('Jan Wiewióra'), await box('Jadwiga Wiewióra'), await box('Adam Nowak'), await box('Zofia Wiewióra')];
+    expect(jan.x).toBeLessThan(jadwiga.x);
+    expect(Math.abs(jan.y - jadwiga.y)).toBeLessThan(2);
+    expect(adam.x).toBeLessThan(zofia.x);
+    expect(Math.abs(adam.y - zofia.y)).toBeLessThan(2);
+  });
+});
+
+test.describe('zasada 13: w widoku „Całość” linie nie przechodzą przez podpisy pod osobami', () => {
+  const LONG = 'Prababcia, matka Franka i Leona, najstarsza znana z tej gałęzi rodziny';
+  const RODZINA: SeedPerson[] = [
+    { id: 'walenty', label: 'Walenty Wiewióra', gender: 'male', role: 'Pradziadek, ojciec Franka i Leona', spouses: m('agnieszka'), children: r('franek', 'leon', 'kasia') },
+    { id: 'agnieszka', label: 'Agnieszka Wiewióra', gender: 'female', role: LONG, spouses: m('walenty'), children: r('franek', 'leon', 'kasia') },
+    { id: 'franek', label: 'Franciszek Wiewióra', gender: 'male', role: 'Dziadek Franek, 3 razy żonaty (1922, 1951, ??)', parents: r('walenty', 'agnieszka'), children: r('henryk') },
+    { id: 'henryk', label: 'Henryk', gender: 'male', parents: r('franek') },
+    { id: 'leon', label: 'Leon Wiewióra', gender: 'male', parents: r('walenty', 'agnieszka') },
+    { id: 'kasia', label: 'Katarzyna Wiewióra', gender: 'female', parents: r('walenty', 'agnieszka') },
+  ];
+  test('żadna linia nie przecina imienia ani opisu', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('?widok=1');
+    await expect(page.getByRole('img', { name: 'Henryk', exact: true })).toBeVisible();
+    // Let the rows settle after the captions are measured.
+    await page.waitForTimeout(300);
+    const hits = await page.evaluate(() => {
+      const captions = [...document.querySelectorAll<HTMLElement>('.tree-node > div > div:not(:first-child)')].map(el => ({
+        text: el.textContent,
+        r: el.getBoundingClientRect(),
+      }));
+      const out: string[] = [];
+      document.querySelectorAll('.alt-scroll svg line').forEach(line => {
+        const l = line.getBoundingClientRect();
+        for (const c of captions) {
+          const pad = 1;
+          if (l.right > c.r.left + pad && l.left < c.r.right - pad && l.bottom > c.r.top + pad && l.top < c.r.bottom - pad) out.push(c.text || '');
+        }
+      });
+      return out;
+    });
+    expect(hits).toEqual([]);
+  });
+});
