@@ -1,12 +1,12 @@
-import { CARD_HEAD, CARD_VARIANT } from '../data/cards';
-import { maidenLine, splitName } from '../data/names';
+import { CARD_HEAD } from '../data/cards';
+import { maidenLine } from '../data/names';
 import { lifeYears } from '../data/useTree';
 
 // Person cards follow what MyHeritage, Ancestry and FamilySearch do: the name (bold) and the
 // years of life ("1864–1942") are what the eye finds first; the picture is small, and a person
 // without a photo gets a quiet silhouette, never big initials. Colour tells man from woman.
 
-export { CARD_HEAD, CARD_VARIANT };
+export { CARD_HEAD };
 
 /** Picture size on Całość and Rodami cards. */
 export const PORTRAIT = 40;
@@ -27,11 +27,9 @@ export const avatarUrl = (p: { label: string; image?: string; gender?: string })
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 };
 
-/** The picture to show: a real photo always; in the "imie" variant nothing else (null), otherwise the silhouette. */
-export function faceOf(p: { id: string; label: string; image?: string; gender?: string }, photos: Record<string, string>): string | null {
-  const real = photos[p.id] || p.image;
-  if (real) return real;
-  return CARD_VARIANT === 'imie' ? null : avatarUrl(p);
+/** The picture to show: the real photo, otherwise the silhouette. */
+export function faceOf(p: { id: string; label: string; image?: string; gender?: string }, photos: Record<string, string>): string {
+  return photos[p.id] || avatarUrl(p);
 }
 
 export const sexClass = (g?: string) => (g === 'male' ? 'm' : g === 'female' ? 'f' : 'u');
@@ -39,20 +37,9 @@ export const nameWithCross = (p: { label: string; deceased?: boolean }) => (p.de
 
 /** Card parts shared by Całość (PersonNode) and Rodami: top band, then name, maiden name, years, note. */
 export function CardHead({ p, photo }: { p: any; photo?: string }) {
-  const face = photo || faceOf(p, {});
-  if (CARD_VARIANT === 'imie') {
-    const { first } = splitName(p);
-    const head = first || p.label;
-    return (
-      <div className="pcard-head" style={{ height: CARD_HEAD }}>
-        {face && <img className="pcard-face small" src={face} alt={p.label} />}
-        <span className={`pcard-first${head.length > (face ? 14 : 99) ? ' xlong' : head.length > (face ? 8 : 11) ? ' long' : ''}`} {...(face ? {} : { role: 'img', 'aria-label': p.label })}>{head}</span>
-      </div>
-    );
-  }
   return (
     <div className="pcard-head" style={{ height: CARD_HEAD }}>
-      <img className="pcard-face" src={face!} alt={p.label} />
+      <img className="pcard-face" src={photo || faceOf(p, {})} alt={p.label} />
     </div>
   );
 }
@@ -60,15 +47,9 @@ export function CardHead({ p, photo }: { p: any; photo?: string }) {
 export function CardBody({ p }: { p: any }) {
   const years = lifeYears(p);
   const maiden = maidenLine(p);
-  let title: string;
-  if (CARD_VARIANT === 'imie') {
-    const { first, last } = splitName(p);
-    title = first ? last : '';
-    if (p.deceased && !p.label.includes('†')) title = title ? `${title}\u00a0†` : '†';
-  } else title = nameWithCross(p);
   return (
     <div className="pcard-body">
-      {title && <div className="pcard-name">{title}</div>}
+      <div className="pcard-name">{nameWithCross(p)}</div>
       {maiden && <div className="pcard-maiden">{maiden}</div>}
       {years && <div className="pcard-years">{years}</div>}
       {p.role && p.role.trim() !== years && <div className="pcard-role" title={p.role}>{p.role}</div>}

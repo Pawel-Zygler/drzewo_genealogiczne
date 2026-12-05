@@ -43,7 +43,7 @@ export default function Hourglass({ person, byId, photos, up, down, onGo, onOpen
 
   const card = (p: Person, big = false) => (
     <button key={p.id} className={`hg-card${big ? ' me' : ''}${p.deceased ? ' gone' : ''}`} onClick={() => (big ? onOpen(p.id) : onGo(p.id))} title={big ? 'Szczegóły i edycja' : 'Przejdź do tej osoby'}>
-      {faceOf(p, photos) && <img src={faceOf(p, photos)!} alt="" />}
+      <img src={faceOf(p, photos)} alt="" />
       <span>
         <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
         {maidenLine(p) && <em>{maidenLine(p)}</em>}

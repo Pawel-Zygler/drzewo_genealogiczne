@@ -86,7 +86,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
       onClick={() => go(p.id, kind)}
       aria-label={`${kinWord(kind, p.gender)}: ${p.label}. Przejdź do tej osoby`}
     >
-      {faceOf(p, photos) && <img src={faceOf(p, photos)!} alt="" />}
+      <img src={faceOf(p, photos)} alt="" />
       <span className="ff-card-text">
         <span className="ff-name">{name(p)}</span>
         {maidenLine(p) && <span className="ff-maiden">{maidenLine(p)}</span>}

@@ -150,7 +150,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
       >
         <span className="ped-no">{n}</span>
         <span className="ped-head">
-          {faceOf(p, photos) && <img src={faceOf(p, photos)!} alt="" />}
+          <img src={faceOf(p, photos)} alt="" />
           <span>{p.label}{p.deceased && !p.label.includes('†') ? ' †' : ''}</span>
         </span>
         <span className="ped-body">

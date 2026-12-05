@@ -77,7 +77,7 @@ export default function KinshipView({ store }: { store: TreeStore }) {
 
   const card = (p: Person, end: boolean) => (
     <button key={p.id} className={`kin-card${end ? ' end' : ''}${p.deceased ? ' gone' : ''}`} onClick={() => setPanelId(p.id)}>
-      {faceOf(p, photos) && <img src={faceOf(p, photos)!} alt="" />}
+      <img src={faceOf(p, photos)} alt="" />
       <span>
         <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
         {maidenLine(p) && <em>{maidenLine(p)}</em>}

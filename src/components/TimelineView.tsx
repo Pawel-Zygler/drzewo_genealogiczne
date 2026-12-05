@@ -100,7 +100,7 @@ export default function TimelineView({ store }: { store: TreeStore }) {
                   return (
                     <div key={l.person.id} className={`tl-row${l.person.id === me ? ' me' : ''}`}>
                       <button className="tl-name" onClick={() => setPanelId(l.person.id)}>
-                        {faceOf(l.person, photos) && <img src={faceOf(l.person, photos)!} alt="" />}
+                        <img src={faceOf(l.person, photos)} alt="" />
                         <span>{l.person.label}</span>
                       </button>
                       <div className="tl-lane" onClick={pickYear}>

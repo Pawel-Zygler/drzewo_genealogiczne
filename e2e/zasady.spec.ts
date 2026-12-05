@@ -328,21 +328,4 @@ test.describe('zasada 16: na kartach osób najbardziej widać imię, nazwisko i 
       expect(await bar('Walenty Wiewióra')).not.toBe(await bar('Agnieszka Wiewióra'));
     });
   }
-
-  test('wariant „imię” (?karty=imie): bez obrazka, imię jest nagłówkiem karty, pod nim nazwisko i lata', async ({ page }) => {
-    await seed(page, RODZINA);
-    await page.goto('?widok=1&karty=imie');
-    const walenty = card(page, 'Walenty');
-    await expect(walenty.locator('img')).toHaveCount(0);
-    await expect(walenty.locator('.pcard-first')).toHaveText('Walenty');
-    expect(await px(walenty.locator('.pcard-first'))).toBeGreaterThanOrEqual(20);
-    await expect(walenty.locator('.pcard-name')).toHaveText('Wiewióra †');
-    await expect(walenty.locator('.pcard-years')).toHaveText('1864–1942');
-    // The headline still names the whole person for screen readers.
-    await expect(page.getByRole('img', { name: 'Walenty Wiewióra', exact: true })).toBeVisible();
-    // Switching tabs keeps the variant in the address.
-    await page.getByRole('button', { name: 'Rodami' }).click();
-    await expect(page).toHaveURL(/karty=imie/);
-    await expect(card(page, 'Walenty').locator('.pcard-first')).toHaveText('Walenty');
-  });
 });
