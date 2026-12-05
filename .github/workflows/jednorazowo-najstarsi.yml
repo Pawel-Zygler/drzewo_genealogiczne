@@ -1,0 +1,20 @@
+name: Jednorazowo - najstarsi Wiewiórowie do drzewa
+
+on:
+  push:
+    branches: ['claude/project-thread-dg5yig']
+    paths: ['scripts/jednorazowe/**', '.github/workflows/jednorazowo-najstarsi.yml']
+
+jobs:
+  wgraj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node scripts/jednorazowe/uruchom.mjs
+        env:
+          WRITE: '1'
+          SKRYPT: najstarsi-wiewiorowie.js
+          SPRAWDZ: w_jan_st
