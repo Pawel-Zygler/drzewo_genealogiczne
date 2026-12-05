@@ -1663,3 +1663,28 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 @media (max-width: 640px) {
   .chalk .alt-toolbar .alt-field { flex: 1 1 150px; min-width: 150px; }
 }
+
+/* Without a photo the name is the card: no big initials disc (audit, Dec 2026). */
+.app-container .chalk-node .chalk-card {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  transition: box-shadow 0.15s ease;
+}
+.app-container .chalk-node .chalk-card strong { font-size: 17px; line-height: 1.15; background: none; padding: 0; }
+.app-container .chalk-node .chalk-card small { font-size: 13px; background: none; padding: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app-container .chalk-node.partner .chalk-card { border-style: solid; }
+.app-container .chalk-node:hover .chalk-card { box-shadow: 0 0 0 3px rgba(30, 41, 64, 0.18); }
+.app-container .chalk-node.selected .chalk-card { border: 2px solid var(--thread); box-shadow: 0 0 0 4px rgba(168, 35, 46, 0.2); }
+.app-container .chalk-node.deceased .chalk-card strong { color: var(--muted); }
+.ff-focus.no-photo img { width: 52px; height: 52px; opacity: 0.85; }
+@media (max-width: 640px) { .ff-focus.no-photo img { width: 40px; height: 40px; } }

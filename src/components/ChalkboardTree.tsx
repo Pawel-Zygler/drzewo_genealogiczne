@@ -4,7 +4,6 @@ import type { TreeStore } from '../data/store';
 import { lifeSpan, useTree } from '../data/useTree';
 import { founders, layoutDescendants, D } from '../data/descendants';
 import { viewerId } from '../data/kinship';
-import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
@@ -116,6 +115,8 @@ export default function ChalkboardTree({ store, layoutSwitch }: { store: TreeSto
         if (!p) return null;
         const span = lifeSpan(p);
         const selected = selectedId === n.id;
+        const photo = photos[p.id];
+        const name = p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label;
         return (
           <button
             key={`${n.id}-${n.x}-${n.y}`}
@@ -124,12 +125,25 @@ export default function ChalkboardTree({ store, layoutSwitch }: { store: TreeSto
             onClick={() => setSelectedId(n.id)}
             title="Kliknij, aby zobaczyć, edytować lub dodać krewnych"
           >
-            <span className="chalk-avatar" style={{ width: A, height: A }}>
-              <img src={photos[p.id] || avatarUrl(p)} alt="" />
-            </span>
-            <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
-            {maidenLine(p) && <small className="maiden">{maidenLine(p)}</small>}
-            {span && <small>{span}</small>}
+            {photo ? (
+              <>
+                <span className="chalk-avatar" style={{ width: A, height: A }}>
+                  <img src={photo} alt="" />
+                </span>
+                <strong>{name}</strong>
+                {maidenLine(p) && <small className="maiden">{maidenLine(p)}</small>}
+                {span && <small>{span}</small>}
+              </>
+            ) : (
+              // No photo: the name and years are the card itself; initials would only repeat the name.
+              <>
+                <span className="chalk-card" style={{ minHeight: A }}>
+                  <strong>{name}</strong>
+                  {span && <small>{span}</small>}
+                </span>
+                {maidenLine(p) && <small className="maiden">{maidenLine(p)}</small>}
+              </>
+            )}
             {p.role && <small className="role">{p.role}</small>}
           </button>
         );

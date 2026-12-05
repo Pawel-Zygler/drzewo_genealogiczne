@@ -148,7 +148,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
                   <div className="ff-col">{fam.siblings.map(p => relCard(p, 'sibling'))}</div>
                 </section>
 
-                <article className={`ff-focus${person.deceased ? ' gone' : ''}`} data-ff="focus">
+                <article className={`ff-focus${person.deceased ? ' gone' : ''}${photos[person.id] ? '' : ' no-photo'}`} data-ff="focus">
                     <img src={photo(person)} alt="" />
                     <h2>{name(person)}</h2>
                     {maidenLine(person) && <p className="ff-maiden">{maidenLine(person)}</p>}
