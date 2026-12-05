@@ -16,3 +16,5 @@ jobs:
       - run: node scripts/jednorazowe/uruchom.mjs
         env:
           WRITE: '1'
+          SKRYPT: dodaj-przodkow.js
+          SPRAWDZ: franciszek_dziad
