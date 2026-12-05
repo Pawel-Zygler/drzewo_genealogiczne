@@ -169,6 +169,9 @@ test.describe('zasada 12: w widoku „Całość” mężczyzna stoi po lewej, ż
   test('najstarszy mężczyzna z lewej, jego żona z prawej w tym samym rzędzie; tak samo w każdej parze', async ({ page }) => {
     await seed(page, RODZINA);
     await page.goto('?widok=1');
+    // Rows settle once the web fonts are in (cards are measured again then).
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
     const box = async (name: string) => (await page.getByRole('img', { name, exact: true }).boundingBox())!;
     const [jan, jadwiga, adam, zofia] = [await box('Jan Wiewióra'), await box('Jadwiga Wiewióra'), await box('Adam Nowak'), await box('Zofia Wiewióra')];
     expect(jan.x).toBeLessThan(jadwiga.x);
@@ -293,4 +296,53 @@ test.describe('zasada 15: panel osoby nie zasłania przycisków powiększenia', 
       await expect(level).not.toHaveText(before!);
     });
   }
+});
+
+test.describe('zasada 16: na kartach osób najbardziej widać imię, nazwisko i lata życia, a nie inicjały', () => {
+  const RODZINA: SeedPerson[] = [
+    { id: 'walenty', label: 'Walenty Wiewióra', gender: 'male', born: '1864', died: '1942-01-15', deceased: true, role: 'Pradziadek', spouses: m('agnieszka'), children: r('franek') } as SeedPerson,
+    { id: 'agnieszka', label: 'Agnieszka Wiewióra', gender: 'female', born: '1864', died: '1964', deceased: true, spouses: m('walenty'), children: r('franek') } as SeedPerson,
+    { id: 'franek', label: 'Franciszek Wiewióra', gender: 'male', born: '1893-08-10', parents: r('walenty', 'agnieszka'), deceased: true } as SeedPerson,
+  ];
+  const card = (page: import('@playwright/test').Page, name: string) => page.locator('.pcard-wrap', { hasText: name });
+  const px = (loc: import('@playwright/test').Locator) => loc.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+
+  for (const v of [{ name: 'Całość', widok: '1' }, { name: 'Rodami', widok: '2' }]) {
+    test(`${v.name}: pogrubione imię i nazwisko, lata „1864–1942”, mały obrazek bez inicjałów, kolor płci`, async ({ page }) => {
+      await seed(page, RODZINA);
+      await page.goto(`?widok=${v.widok}`);
+      const walenty = card(page, 'Walenty Wiewióra');
+      await expect(walenty.locator('.pcard-name')).toHaveText('Walenty Wiewióra †');
+      await expect(walenty.locator('.pcard-years')).toHaveText('1864–1942');
+      await expect(card(page, 'Franciszek Wiewióra').locator('.pcard-years')).toHaveText('1893–?');
+      // The name and the years are the biggest text on the card…
+      expect(await px(walenty.locator('.pcard-name'))).toBeGreaterThanOrEqual(16);
+      expect(await px(walenty.locator('.pcard-years'))).toBeGreaterThanOrEqual(15);
+      expect(await px(walenty.locator('.pcard-role'))).toBeLessThan(await px(walenty.locator('.pcard-name')));
+      // …the picture is small (it used to be a 76 px disc with big initials) and has no letters in it.
+      const img = walenty.locator('img');
+      expect((await img.boundingBox())!.width).toBeLessThanOrEqual(44);
+      expect(await img.getAttribute('src')).not.toContain(encodeURIComponent('<text'));
+      // Man and woman have different colour bars.
+      const bar = (name: string) => card(page, name).locator('.pcard').evaluate(el => getComputedStyle(el).borderTopColor);
+      expect(await bar('Walenty Wiewióra')).not.toBe(await bar('Agnieszka Wiewióra'));
+    });
+  }
+
+  test('wariant „imię” (?karty=imie): bez obrazka, imię jest nagłówkiem karty, pod nim nazwisko i lata', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('?widok=1&karty=imie');
+    const walenty = card(page, 'Walenty');
+    await expect(walenty.locator('img')).toHaveCount(0);
+    await expect(walenty.locator('.pcard-first')).toHaveText('Walenty');
+    expect(await px(walenty.locator('.pcard-first'))).toBeGreaterThanOrEqual(20);
+    await expect(walenty.locator('.pcard-name')).toHaveText('Wiewióra †');
+    await expect(walenty.locator('.pcard-years')).toHaveText('1864–1942');
+    // The headline still names the whole person for screen readers.
+    await expect(page.getByRole('img', { name: 'Walenty Wiewióra', exact: true })).toBeVisible();
+    // Switching tabs keeps the variant in the address.
+    await page.getByRole('button', { name: 'Rodami' }).click();
+    await expect(page).toHaveURL(/karty=imie/);
+    await expect(card(page, 'Walenty').locator('.pcard-first')).toHaveText('Walenty');
+  });
 });

@@ -5,7 +5,7 @@ import type { Person, RelKind } from '../data/treeOps';
 import { lifeSpan, useTree } from '../data/useTree';
 import { familyOf, kinPath, kinWord, viewerId } from '../data/kinship';
 import PersonPanel from './PersonPanel';
-import { avatarUrl } from './PersonNode';
+import { avatarUrl, faceOf } from './PersonNode';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
 import Hourglass from './Hourglass';
@@ -86,7 +86,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
       onClick={() => go(p.id, kind)}
       aria-label={`${kinWord(kind, p.gender)}: ${p.label}. Przejdź do tej osoby`}
     >
-      <img src={photo(p)} alt="" />
+      {faceOf(p, photos) && <img src={faceOf(p, photos)!} alt="" />}
       <span className="ff-card-text">
         <span className="ff-name">{name(p)}</span>
         {maidenLine(p) && <span className="ff-maiden">{maidenLine(p)}</span>}

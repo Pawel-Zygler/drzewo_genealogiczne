@@ -5,7 +5,7 @@ import { lifeSpan, useTree } from '../data/useTree';
 import { bloodPath, kinPath, kinWord, relationName, type KinStep } from '../data/kinship';
 import { defaultPedigreeRoot } from '../data/pedigree';
 import { maidenLine, pickLabel } from '../data/names';
-import { avatarUrl } from './PersonNode';
+import { faceOf } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import StoreBadge from './StoreBadge';
 
@@ -77,7 +77,7 @@ export default function KinshipView({ store }: { store: TreeStore }) {
 
   const card = (p: Person, end: boolean) => (
     <button key={p.id} className={`kin-card${end ? ' end' : ''}${p.deceased ? ' gone' : ''}`} onClick={() => setPanelId(p.id)}>
-      <img src={photos[p.id] || avatarUrl(p)} alt="" />
+      {faceOf(p, photos) && <img src={faceOf(p, photos)!} alt="" />}
       <span>
         <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
         {maidenLine(p) && <em>{maidenLine(p)}</em>}

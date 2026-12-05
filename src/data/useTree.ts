@@ -41,3 +41,21 @@ export function lifeSpan(p: Pick<Person, 'born' | 'died'>): string {
   if (died) return `† ${died}`;
   return '';
 }
+
+const yearOf = (raw?: string) => {
+  const m = (raw || '').match(/\b(1[5-9]\d\d|20\d\d)\b/);
+  return m ? m[1] : '';
+};
+
+/** Years only, for cards, as MyHeritage, Ancestry and FamilySearch show them: "1864–1942",
+ *  "1864–?" (died, date unknown), "ur. 1980" (living), "† 1942" or ''. */
+export function lifeYears(p: Pick<Person, 'born' | 'died' | 'deceased' | 'role'>): string {
+  let born = yearOf(p.born);
+  // Many older entries only say "ur. 1916" in the description.
+  if (!born) born = (p.role || '').match(/\bur\.\s*(\d{4})\b/)?.[1] || '';
+  const died = yearOf(p.died);
+  if (born && died) return `${born}–${died}`;
+  if (born) return p.deceased ? `${born}–?` : `ur. ${born}`;
+  if (died) return `† ${died}`;
+  return '';
+}

@@ -1,10 +1,9 @@
-import { maidenLine } from '../data/names';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { TreeStore } from '../data/store';
-import { lifeSpan, useTree } from '../data/useTree';
+import { useTree } from '../data/useTree';
 import { founders, layoutDescendants, D } from '../data/descendants';
 import { viewerId } from '../data/kinship';
-import { avatarUrl } from './PersonNode';
+import { CardBody, CardHead, sexClass } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
@@ -88,7 +87,6 @@ export default function ChalkboardTree({ store, layoutSwitch }: { store: TreeSto
     </>
   );
 
-  const A = D.AVATAR;
   // Open where "Ty" is, at a scale where names can be read; the rest of the family is a scroll away.
   const me = viewerId(nodes || []);
   const focus = layout.nodes.find(n => n.id === me) || layout.nodes[0];
@@ -114,23 +112,18 @@ export default function ChalkboardTree({ store, layoutSwitch }: { store: TreeSto
       {layout.nodes.map(n => {
         const p = byId.get(n.id);
         if (!p) return null;
-        const span = lifeSpan(p);
         const selected = selectedId === n.id;
         return (
           <button
             key={`${n.id}-${n.x}-${n.y}`}
-            className={`chalk-node${n.blood ? '' : ' partner'}${p.deceased ? ' deceased' : ''}${selected ? ' selected' : ''}`}
+            className={`chalk-node pcard-wrap${n.blood ? '' : ' partner'}${p.deceased ? ' deceased' : ''}${selected ? ' selected' : ''}`}
             style={{ left: n.x - D.NODE_W / 2, top: n.y, width: D.NODE_W }}
             onClick={() => setSelectedId(n.id)}
             title="Kliknij, aby zobaczyć, edytować lub dodać krewnych"
           >
-            <span className="chalk-avatar" style={{ width: A, height: A }}>
-              <img src={photos[p.id] || avatarUrl(p)} alt="" />
-            </span>
-            <strong>{p.deceased && !p.label.includes('†') ? `${p.label} †` : p.label}</strong>
-            {maidenLine(p) && <small className="maiden">{maidenLine(p)}</small>}
-            {span && <small>{span}</small>}
-            {p.role && <small className="role">{p.role}</small>}
+            <CardHead p={p} photo={photos[p.id]} />
+            <CardBody p={p} />
+            <span className={`pcard ${sexClass(p.gender)}${p.deceased ? ' gone' : ''}${selected ? ' selected' : ''}`} aria-hidden="true" />
           </button>
         );
       })}
