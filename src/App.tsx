@@ -14,7 +14,7 @@ const MapView = lazy(() => import('./components/MapView'));
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
 // Ids stay as they were (links with ?widok=N keep working); the order is the one shown in the header.
-// "Drzewo" covers two layouts: by family (2, the default) and the whole tree at once (1, the former "Klasyczny").
+// "Drzewo" covers two layouts: by family (2) and the whole tree at once (1, the former "Klasyczny", the default).
 const VERSIONS = [
   { id: '2', label: 'Drzewo', title: 'Potomkowie rodów albo całe drzewo naraz', tab: true },
   { id: '1', label: 'Drzewo', title: 'Całe drzewo naraz', tab: false },
@@ -27,16 +27,15 @@ const VERSIONS = [
 type Version = (typeof VERSIONS)[number]['id'];
 const tabOf = (v: Version): Version => (v === '1' ? '2' : v);
 
-const LS_VERSION = 'drzewo.widok';
+// The app always opens on Drzewo → Całość → Wszystkie rodziny. Only an explicit ?widok=N in the
+// link picks another view (switching views writes it into the address, so a reload keeps the view).
+// A view remembered in this browser no longer wins: it used to hide the default from people who
+// had once clicked another tab.
+const DEFAULT_VERSION: Version = '1';
 
 function initialVersion(): Version {
   const fromUrl = new URLSearchParams(window.location.search).get('widok');
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(LS_VERSION);
-  } catch {}
-  const v = fromUrl || saved;
-  return VERSIONS.some(x => x.id === v) ? (v as Version) : VERSIONS[0].id;
+  return VERSIONS.some(x => x.id === fromUrl) ? (fromUrl as Version) : DEFAULT_VERSION;
 }
 
 function App() {
@@ -76,9 +75,6 @@ function App() {
 
   const choose = (v: Version) => {
     setVersion(v);
-    try {
-      localStorage.setItem(LS_VERSION, v);
-    } catch {}
     try {
       // Not allowed everywhere (e.g. inside the Claude artifact frame); the choice still works without it.
       const url = new URL(window.location.href);

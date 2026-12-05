@@ -27,7 +27,7 @@ for (const kind of KINDS) {
     test(`dodanie nowej osoby jako ${kind}`, async ({ page }) => {
       const v = await openZenon(page);
       await v.addNewRelative(kind, 'Ewa Nowa', { gender: 'female', role: 'Dopisana w teście' });
-      await expect(v.panelList(kind)).toHaveText(['Ewa Nowa']);
+      await expect(v.panelNames(kind)).toHaveText(['Ewa Nowa']);
       await v.closePanel();
 
       await expect(v.band(kind)).toBeVisible();
@@ -49,7 +49,7 @@ for (const kind of KINDS) {
       const family = [...KOWALSCY, { id: 'marta', label: 'Marta Sama', gender: 'female' as const, role: 'Sąsiadka' }];
       const v = await openZenon(page, family);
       await v.linkExisting(kind, 'Marta Sama (Sąsiadka)');
-      await expect(v.panelList(kind)).toHaveText(['Marta Sama']);
+      await expect(v.panelNames(kind)).toHaveText(['Marta Sama']);
       await v.closePanel();
       await expect(v.card(WORD[kind].female, 'Marta Sama')).toBeVisible();
       const saved = (await v.saved()).nodes!;
@@ -111,7 +111,7 @@ test.describe('jedno pole do dodawania krewnego', () => {
     await expect(v.panel.getByText('Połączysz z osobą, która już jest w drzewie')).toBeVisible();
     await expect(v.panel.getByLabel('Płeć')).toHaveCount(0);
     await v.panel.getByRole('button', { name: 'Połącz' }).click();
-    await expect(v.panelList('sibling')).toHaveText(['Marta Sama']);
+    await expect(v.panelNames('sibling')).toHaveText(['Marta Sama']);
     expect((await v.saved()).nodes!).toHaveLength(family.length);
   });
 
@@ -122,7 +122,7 @@ test.describe('jedno pole do dodawania krewnego', () => {
     await expect(v.panel.getByText('Nikt w drzewie nie pasuje. Zostanie dodana nowa osoba.')).toBeVisible();
     await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Zupełnie Nowy');
     await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
-    await expect(v.panelList('sibling')).toHaveText(['Ktoś Zupełnie Nowy']);
+    await expect(v.panelNames('sibling')).toHaveText(['Ktoś Zupełnie Nowy']);
     expect((await v.saved()).nodes!).toHaveLength(family.length + 1);
   });
 
@@ -149,7 +149,7 @@ test.describe('osobne imię i nazwisko', () => {
     await expect(v.panel.getByText('Nazwisko podpowiedziane z rodziny')).toBeVisible();
     await v.panel.getByRole('combobox', { name: 'Imię' }).fill('Piotr');
     await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
-    await expect(v.panelList('child')).toContainText(['Piotr Kowalski']);
+    await expect(v.panelNames('child')).toContainText(['Piotr Kowalski']);
     const piotr = (await v.saved()).nodes!.find(n => n.label === 'Piotr Kowalski') as SeedPerson & { firstName?: string; lastName?: string };
     expect(piotr).toMatchObject({ firstName: 'Piotr', lastName: 'Kowalski' });
 
@@ -158,7 +158,7 @@ test.describe('osobne imię i nazwisko', () => {
     await v.panel.getByRole('combobox', { name: 'Imię' }).fill('Ewa');
     await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Nowak');
     await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
-    await expect(v.panelList('sibling')).toHaveText(['Ewa Nowak']);
+    await expect(v.panelNames('sibling')).toHaveText(['Ewa Nowak']);
   });
 
   test('edycja ma osobne pola, a prosta nazwa dzieli się sama', async ({ page }) => {
@@ -200,7 +200,7 @@ test.describe('osobne imię i nazwisko', () => {
     await v.panel.getByLabel('Nazwisko', { exact: true }).fill('Obca');
     await v.panel.getByLabel('Nazwisko panieńskie').fill('Wiśniewska');
     await v.panel.getByRole('button', { name: 'Dodaj', exact: true }).click();
-    await expect(v.panelList('parent')).toHaveText(['Helena Obca']);
+    await expect(v.panelNames('parent')).toHaveText(['Helena Obca']);
     const helena = (await v.saved()).nodes!.find(n => n.label === 'Helena Obca') as SeedPerson & { maidenName?: string };
     expect(helena.maidenName).toBe('Wiśniewska');
   });
