@@ -5,7 +5,7 @@ import type { TreeStore } from '../data/store';
 import type { Person } from '../data/treeOps';
 import { useTree } from '../data/useTree';
 import { ancestorDepth, defaultPedigreeRoot, pedigreeRows, pedigreeSlots } from '../data/pedigree';
-import { avatarUrl } from './PersonNode';
+import { faceOf } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
@@ -150,7 +150,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
       >
         <span className="ped-no">{n}</span>
         <span className="ped-head">
-          <img src={photos[p.id] || avatarUrl(p)} alt="" />
+          <img src={faceOf(p, photos)} alt="" />
           <span>{p.label}{p.deceased && !p.label.includes('†') ? ' †' : ''}</span>
         </span>
         <span className="ped-body">

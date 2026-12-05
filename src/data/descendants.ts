@@ -1,3 +1,4 @@
+import { CARD_HEAD } from './cards';
 import type { Person } from './treeOps';
 import { menFirst } from './kinship';
 
@@ -6,12 +7,13 @@ import { menFirst } from './kinship';
 // and each marriage's children hang from that heart.
 
 export const D = {
-  NODE_W: 150, // width reserved for one person (avatar + text under it)
-  AVATAR: 76,
-  NODE_H: 150, // avatar + up to three lines of text
+  NODE_W: 170, // width reserved for one person's card
+  AVATAR: CARD_HEAD, // the card's top band (picture or first name); couple lines meet its middle
+  NODE_H: 180, // the whole card: top band + name, years and a note
+  CARD_INSET: 10, // gap between the card's frame and the width reserved for it
   COUPLE_GAP: 40, // space between partners, the heart sits in it
   SIB_GAP: 26,
-  ROW_H: 230, // vertical distance between generations
+  ROW_H: 250, // vertical distance between generations
   FAMILY_GAP_X: 140,
   FAMILY_GAP_Y: 110,
   TITLE_H: 56, // room above each family for its chalk title
@@ -129,7 +131,8 @@ function place(u: Unit, left: number, top: number, out: DLayout, blood = true) {
   u.spouses.forEach((s, i) => {
     const sx = spouseX(i);
     out.nodes.push({ id: s, x: sx, y: top, blood: false });
-    out.lines.push(`M ${Math.min(selfX, sx) + A / 2} ${midY} H ${Math.max(selfX, sx) - A / 2}`);
+    const edge = D.NODE_W / 2 - D.CARD_INSET; // from card edge to card edge
+    out.lines.push(`M ${Math.min(selfX, sx) + edge} ${midY} H ${Math.max(selfX, sx) - edge}`);
     const hx = (sx + (womanFirst ? sx + step : sx - step)) / 2;
     out.hearts.push({ x: hx, y: midY });
     anchors.push({ x: hx, y: midY + 9 });

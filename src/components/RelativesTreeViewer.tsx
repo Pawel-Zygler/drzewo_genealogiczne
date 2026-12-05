@@ -3,7 +3,7 @@ import calcTree from 'relatives-tree';
 import type { Person } from '../data/treeOps';
 import type { Photos, TreeStore } from '../data/store';
 import { layoutAll } from '../data/layout';
-import PersonNode, { PORTRAIT } from './PersonNode';
+import PersonNode, { CARD_HEAD } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomControls from './ZoomControls';
 import StoreBadge from './StoreBadge';
@@ -12,8 +12,9 @@ import Icon from './Icon';
 // relatives-tree works on a grid of half-node units: every node takes 2x2 cells
 // and its connectors run through the centre of those cells. Positions and
 // connector coordinates must therefore be multiplied by HALF the node size.
-const NODE_WIDTH = 150;
-const NODE_HEIGHT = 200;
+// Cards: name and years first, small picture (see PersonNode). Rows grow with the tallest card.
+const NODE_WIDTH = 170;
+const NODE_HEIGHT = 130;
 const HALF_W = NODE_WIDTH / 2;
 const HALF_H = NODE_HEIGHT / 2;
 const CANVAS_PADDING = 40;
@@ -24,8 +25,8 @@ const MIN_ZOOM = 0.2;
 // Whole-tree view: a row grows when a caption under someone is long, so the line
 // to the children always runs below every caption of the parents' row.
 const BAR_GAP = 14; // space between the lowest caption and the line to the children
-const PORTRAIT_TOP = NODE_HEIGHT / 2 - PORTRAIT / 2; // portrait's top edge inside a node
-const KID_GAP = 30; // space between that line and the children's portraits
+const PORTRAIT_TOP = NODE_HEIGHT / 2 - CARD_HEAD / 2; // card's top edge inside a node
+const KID_GAP = 26; // space between that line and the children's cards
 
 type Rows = { y: (half: number) => number; top: (half: number) => number; height: number };
 
@@ -148,6 +149,18 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
       height: cursorY + rowHeight + CANVAS_PADDING,
     };
   }, [activeRoot, allNodes, captionH]);
+
+  // Web fonts change how tall a card is: measure again once they have loaded, so the line to the
+  // children never ends up across a card that grew after the first measurement.
+  const [, setFontsTick] = useState(0);
+  useEffect(() => {
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    if (!fonts) return;
+    const bump = () => setFontsTick(t => t + 1);
+    fonts.ready.then(bump);
+    fonts.addEventListener?.('loadingdone', bump);
+    return () => fonts.removeEventListener?.('loadingdone', bump);
+  }, []);
 
   // Measure captions after each render; only a real change triggers another layout.
   useLayoutEffect(() => {

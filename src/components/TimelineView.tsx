@@ -3,7 +3,7 @@ import type { TreeStore } from '../data/store';
 import { useTree } from '../data/useTree';
 import { ageIn, axisRange, HISTORY, lifelines } from '../data/lifelines';
 import { viewerId } from '../data/kinship';
-import { avatarUrl } from './PersonNode';
+import { faceOf } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import StoreBadge from './StoreBadge';
 
@@ -100,7 +100,7 @@ export default function TimelineView({ store }: { store: TreeStore }) {
                   return (
                     <div key={l.person.id} className={`tl-row${l.person.id === me ? ' me' : ''}`}>
                       <button className="tl-name" onClick={() => setPanelId(l.person.id)}>
-                        <img src={photos[l.person.id] || avatarUrl(l.person)} alt="" />
+                        <img src={faceOf(l.person, photos)} alt="" />
                         <span>{l.person.label}</span>
                       </button>
                       <div className="tl-lane" onClick={pickYear}>
