@@ -77,3 +77,40 @@ describe('treeOps', () => {
     expect(makeId('Żółć Ąę', ns)).toBe('zolc_ae');
   });
 });
+
+describe('weddings, death place and burial', () => {
+  it('keeps the wedding on both spouses and clears it when emptied', async () => {
+    const { setMarriage, marriageOf } = await import('./treeOps');
+    let ns = setMarriage(base(), 'pawel', 'gosia', { date: '2019-06-01', place: ' Warszawa ' });
+    expect(marriageOf(get(ns, 'pawel'), 'gosia')).toEqual({ spouseId: 'gosia', date: '2019-06-01', place: 'Warszawa' });
+    expect(marriageOf(get(ns, 'gosia'), 'pawel')).toEqual({ spouseId: 'pawel', date: '2019-06-01', place: 'Warszawa' });
+    ns = setMarriage(ns, 'gosia', 'pawel', { date: '2019' });
+    expect(marriageOf(get(ns, 'pawel'), 'gosia')).toEqual({ spouseId: 'gosia', date: '2019' });
+    ns = setMarriage(ns, 'pawel', 'gosia', { date: '', place: '' });
+    expect(get(ns, 'pawel').marriages).toBeUndefined();
+    expect(get(ns, 'gosia').marriages).toBeUndefined();
+  });
+
+  it('refuses a wedding between people who are not spouses', async () => {
+    const { setMarriage } = await import('./treeOps');
+    expect(() => setMarriage(base(), 'pawel', 'tosia', { date: '2000' })).toThrow(/małżeństwem/);
+  });
+
+  it('drops the wedding when the spouses are unlinked or one is deleted', async () => {
+    const { setMarriage } = await import('./treeOps');
+    const wed = setMarriage(base(), 'pawel', 'gosia', { date: '2019' });
+    const unlinked = removeRelation(wed, 'pawel', 'gosia');
+    expect(get(unlinked, 'pawel').marriages).toBeUndefined();
+    expect(get(unlinked, 'gosia').marriages).toBeUndefined();
+    expect(get(deletePerson(wed, 'gosia'), 'pawel').marriages).toEqual([]);
+    expect(get(sanitize(wed.filter(n => n.id !== 'gosia')), 'pawel').marriages).toEqual([]);
+  });
+
+  it('saves and clears the death place and burial', () => {
+    let ns = updatePerson(base(), 'pawel', { deathPlace: { name: 'Opacz' }, burial: 'Cmentarz w Skolimowie' });
+    expect(get(ns, 'pawel')).toMatchObject({ deathPlace: { name: 'Opacz' }, burial: 'Cmentarz w Skolimowie' });
+    ns = updatePerson(ns, 'pawel', { deathPlace: undefined, burial: '' });
+    expect(get(ns, 'pawel').deathPlace).toBeUndefined();
+    expect(get(ns, 'pawel').burial).toBeUndefined();
+  });
+});

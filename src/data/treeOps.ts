@@ -5,6 +5,9 @@ import type { PlaceFields } from './places';
 // relations symmetric (if A lists B as a child, B lists A as a parent), which
 // relatives-tree needs to lay the tree out without errors.
 
+/** Wedding with one spouse; kept on both spouses so either side shows it. */
+export type Marriage = { spouseId: string; date?: string; place?: string };
+
 export type Person = ExtNode & {
   firstName?: string;
   lastName?: string;
@@ -12,12 +15,15 @@ export type Person = ExtNode & {
   maidenName?: string;
   born?: string;
   died?: string;
+  /** Where the person is buried, e.g. "Cmentarz w Słomczynie". */
+  burial?: string;
+  marriages?: Marriage[];
   notes?: string;
 } & PlaceFields;
 
 export type RelKind = 'parent' | 'child' | 'spouse' | 'sibling';
 
-export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'maidenName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes' | 'birthPlace' | 'stops' | 'residence'>>;
+export type PersonFields = Partial<Pick<Person, 'label' | 'firstName' | 'lastName' | 'maidenName' | 'role' | 'gender' | 'deceased' | 'born' | 'died' | 'notes' | 'birthPlace' | 'stops' | 'residence' | 'deathPlace' | 'burial'>>;
 
 type RelList = 'parents' | 'children' | 'spouses' | 'siblings';
 
@@ -140,6 +146,7 @@ export function removeRelation(nodes: Person[], personId: string, otherId: strin
   const child = a && has(a.parents, otherId) ? a : b && has(b.parents, personId) ? b : null;
   const parent = child === a ? b : a;
   (['parent', 'child', 'spouse', 'sibling'] as RelKind[]).forEach(k => unlink(map, personId, otherId, k));
+  for (const [x, y] of [[a, otherId], [b, personId]] as const) dropMarriage(x, y);
   if (child && parent) {
     // Siblings only through this parent stop being siblings, e.g. a child
     // attached to the wrong family by mistake and then detached.
@@ -213,7 +220,39 @@ export function deletePerson(nodes: Person[], id: string): Person[] {
       children: n.children.filter(r => r.id !== id),
       spouses: n.spouses.filter(r => r.id !== id),
       siblings: n.siblings.filter(r => r.id !== id),
+      ...(n.marriages ? { marriages: n.marriages.filter(m => m.spouseId !== id) } : {}),
     }));
+}
+
+function dropMarriage(p: Person | undefined, spouseId: string) {
+  if (!p?.marriages) return;
+  p.marriages = p.marriages.filter(m => m.spouseId !== spouseId);
+  if (!p.marriages.length) delete p.marriages;
+}
+
+/** The wedding of two spouses (date and place), or undefined when nothing is known. */
+export function marriageOf(p: Person, spouseId: string): Marriage | undefined {
+  return p.marriages?.find(m => m.spouseId === spouseId);
+}
+
+/**
+ * Save the wedding date and place of two spouses on both of them. Empty values clear it.
+ * Throws a LinkError when the two are not spouses in the tree.
+ */
+export function setMarriage(nodes: Person[], aId: string, bId: string, m: { date?: string; place?: string }): Person[] {
+  const a = nodes.find(n => n.id === aId);
+  if (!a || !has(a.spouses, bId)) throw new LinkError('Te osoby nie są małżeństwem w drzewie.');
+  const date = m.date?.trim() || undefined;
+  const place = m.place?.trim() || undefined;
+  return nodes.map(n => {
+    const other = n.id === aId ? bId : n.id === bId ? aId : null;
+    if (!other) return n;
+    const rest = (n.marriages || []).filter(x => x.spouseId !== other);
+    const list = date || place ? [...rest, clean({ spouseId: other, date, place })] : rest;
+    const next: Person = { ...n, marriages: list };
+    if (!list.length) delete next.marriages;
+    return next;
+  });
 }
 
 function clean<T extends object>(obj: T): T {
@@ -233,5 +272,6 @@ export function sanitize(nodes: Person[]): Person[] {
     children: (n.children || []).filter(r => ids.has(r.id)),
     spouses: (n.spouses || []).filter(r => ids.has(r.id)),
     siblings: (n.siblings || []).filter(r => ids.has(r.id)),
+    ...(n.marriages ? { marriages: n.marriages.filter(m => m && ids.has(m.spouseId)) } : {}),
   }));
 }

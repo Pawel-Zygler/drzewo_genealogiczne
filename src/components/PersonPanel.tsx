@@ -10,6 +10,8 @@ import {
   LinkError,
   removeRelation,
   updatePerson,
+  setMarriage,
+  marriageOf,
   MAX_PARENTS,
   type Person,
   type PersonFields,
@@ -132,9 +134,8 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
             <h2>{person.label}</h2>
             {person.maidenName && <div className="maiden">z domu {person.maidenName}</div>}
             {person.role && <div className="muted">{person.role}</div>}
-            {(person.born || person.died) && (
-              <div className="muted">{[person.born && `ur. ${formatDate(person.born)}`, person.died && `zm. ${formatDate(person.died)}`].filter(Boolean).join(' · ')}</div>
-            )}
+            {lifeLine(person) && <div className="muted life-line">{lifeLine(person)}</div>}
+            {person.burial && <div className="muted burial-line">{person.gender === 'male' ? 'Pochowany' : 'Pochowana'}: {person.burial}</div>}
             {photos[person.id] && !readOnly && mode === 'edit' && (
               <button
                 className="link-btn danger-text"
@@ -170,10 +171,13 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
           submitLabel={person ? 'Zapisz' : 'Dodaj osobę'}
           busy={busy}
           onCancel={() => (person ? setMode('view') : onSelect(null))}
-          onSubmit={fields =>
+          spouses={person ? person.spouses.map(r => byId.get(r.id)).filter((p): p is Person => !!p) : []}
+          onSubmit={(fields, weddings) =>
             run(async () => {
               if (person) {
-                await store.update(ns => updatePerson(ns, person.id, fields));
+                await store.update(ns =>
+                  weddings.reduce((acc, w) => setMarriage(acc, person.id, w.spouseId, w), updatePerson(ns, person.id, fields)),
+                );
                 setMode('view');
               } else {
                 let newId = '';
@@ -253,7 +257,12 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
                       <li key={r.id}>
                         <button className="rel-person" onClick={() => onSelect(other.id)}>
                           <img src={photos[other.id] || avatarUrl(other)} alt="" />
-                          <span>{other.label}</span>
+                          <span>
+                            {other.label}
+                            {g.key === 'spouses' && weddingText(marriageOf(person, other.id)) && (
+                              <small className="wedding-line">{weddingText(marriageOf(person, other.id))}</small>
+                            )}
+                          </span>
                         </button>
                         {!readOnly && unlinking && <button
                           className="rel-remove"
@@ -321,13 +330,16 @@ function PersonForm({
   onSubmit,
   onCancel,
   compact,
+  spouses = [],
 }: {
   initial?: Partial<Person>;
   submitLabel: string;
   busy: boolean;
-  onSubmit: (f: PersonFields & { label: string; gender: Person['gender'] }) => void;
+  onSubmit: (f: PersonFields & { label: string; gender: Person['gender'] }, weddings: Wedding[]) => void;
   onCancel?: () => void;
   compact?: boolean;
+  /** The person's spouses, each with a wedding date and place to fill in. */
+  spouses?: Person[];
 }) {
   const name = splitName({ label: initial?.label || '', firstName: initial?.firstName, lastName: initial?.lastName });
   const [f, setF] = useState({
@@ -340,7 +352,16 @@ function PersonForm({
     died: initial?.died || '',
     deceased: !!initial?.deceased,
     notes: initial?.notes || '',
+    burial: initial?.burial || '',
   });
+  const [deathPlace, setDeathPlace] = useState<Place | undefined>(initial?.deathPlace);
+  const [weddings, setWeddings] = useState<Wedding[]>(() =>
+    spouses.map(sp => {
+      const m = initial?.marriages?.find(x => x.spouseId === sp.id);
+      return { spouseId: sp.id, date: m?.date || '', place: m?.place || '' };
+    }),
+  );
+  const setWedding = (id: string, patch: Partial<Wedding>) => setWeddings(prev => prev.map(w => (w.spouseId === id ? { ...w, ...patch } : w)));
   const [places, setPlaces] = useState<{ birth?: Place; stops: (Place | undefined)[]; now?: Place }>({
     birth: initial?.birthPlace,
     stops: initial?.stops || [],
@@ -368,8 +389,8 @@ function PersonForm({
         if (!label || locating) return;
         const { first, last, maiden, ...rest } = f;
         // A place typed and saved straight away has no point on the map yet: look it up first.
-        let where = { birthPlace: cleanPlace(places.birth), stops: cleanStops(places.stops), residence: cleanPlace(places.now) };
-        if (!compact && [where.birthPlace, ...(where.stops || []), where.residence].some(p => p && !hasPoint(p))) {
+        let where = { birthPlace: cleanPlace(places.birth), stops: cleanStops(places.stops), residence: cleanPlace(places.now), deathPlace: cleanPlace(deathPlace) };
+        if (!compact && [where.birthPlace, ...(where.stops || []), where.residence, where.deathPlace].some(p => p && !hasPoint(p))) {
           setLocating(true);
           where = await locate(where).finally(() => setLocating(false));
         }
@@ -383,7 +404,11 @@ function PersonForm({
           maidenName: f.gender === 'female' ? maiden.trim() : '',
           gender: f.gender as Person['gender'],
           deceased: f.deceased || !!f.died.trim() || undefined,
-        });
+          burial: f.burial.trim(),
+        }, compact ? [] : weddings.filter(w => {
+          const m = initial?.marriages?.find(x => x.spouseId === w.spouseId);
+          return (m?.date || '') !== w.date.trim() || (m?.place || '') !== w.place.trim();
+        }));
       }}
     >
       <div className="row">
@@ -420,6 +445,38 @@ function PersonForm({
           <label className="check">
             <input type="checkbox" checked={f.deceased} onChange={set('deceased')} /> Osoba nie żyje
           </label>
+          {(f.deceased || f.died || deathPlace || f.burial) && (
+            <>
+              <PlaceField label="Miejsce śmierci" value={deathPlace} onChange={setDeathPlace} />
+              <label>
+                Miejsce pochówku
+                <input value={f.burial} onChange={set('burial')} autoComplete="off" placeholder="np. Cmentarz w Słomczynie" />
+              </label>
+            </>
+          )}
+          {weddings.length > 0 && (
+            <fieldset className="weddings-field">
+              <legend>{weddings.length > 1 ? 'Śluby' : 'Ślub'}</legend>
+              {weddings.map(w => {
+                const sp = spouses.find(s => s.id === w.spouseId);
+                return (
+                  <div className="wedding-row" key={w.spouseId}>
+                    <DateField label={`Ślub z: ${sp?.label || ''}`} value={w.date} onChange={date => setWedding(w.spouseId, { date })} />
+                    <label>
+                      Miejsce ślubu
+                      <input
+                        aria-label={`Miejsce ślubu z: ${sp?.label || ''}`}
+                        value={w.place}
+                        onChange={e => setWedding(w.spouseId, { place: e.target.value })}
+                        autoComplete="off"
+                        placeholder="np. Czernidła (par. Słomczyn)"
+                      />
+                    </label>
+                  </div>
+                );
+              })}
+            </fieldset>
+          )}
           <fieldset className="places-field">
             <legend>Miejsca zamieszkania</legend>
             <p className="combo-note subtle">Wpisz miejscowość. Po wyjściu z pola pokażę, gdzie znalazłem ją na mapie.</p>
@@ -717,4 +774,21 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
       {legacy && <p className="date-legacy">Wcześniej wpisano: „{value}”. Wybierz rok (i jeśli wiesz, miesiąc i dzień), aby to zastąpić.</p>}
     </fieldset>
   );
+}
+
+type Wedding = { spouseId: string; date: string; place: string };
+
+/** "ur. 10 sierpnia 1893, Czernidła · zm. 20 stycznia 1971, Opacz" */
+function lifeLine(p: Person): string {
+  const part = (word: string, date?: string, place?: Place) => {
+    const bits = [date && formatDate(date), place?.name].filter(Boolean);
+    return bits.length ? `${word} ${bits.join(', ')}` : '';
+  };
+  return [part('ur.', p.born, p.birthPlace), part('zm.', p.died, p.deathPlace)].filter(Boolean).join(' · ');
+}
+
+/** "ślub 21 lipca 1832, Czernidła" */
+function weddingText(m?: { date?: string; place?: string }): string {
+  const bits = [m?.date && formatDate(m.date), m?.place].filter(Boolean);
+  return bits.length ? `ślub ${bits.join(', ')}` : '';
 }
