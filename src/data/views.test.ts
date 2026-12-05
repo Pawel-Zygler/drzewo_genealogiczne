@@ -34,8 +34,15 @@ describe('pedigree chart (version 3)', () => {
     expect(s[7]).toBe('hania');
   });
 
-  it('defaults to the person with most known ancestors', () => {
+  it('defaults to a child of "Ty" when Ty has no parents entered', () => {
     expect(['tosia', 'janek']).toContain(defaultPedigreeRoot(nodes));
+  });
+
+  it('defaults to "Ty" once Ty has parents', () => {
+    const withParents = nodes.map(n =>
+      n.id === 'pawel' ? { ...n, parents: [{ id: 'jacek', type: 'blood' as const }] } : n,
+    );
+    expect(defaultPedigreeRoot(withParents)).toBe('pawel');
   });
 
   it('collapses unknown branches into single placeholder rows', () => {

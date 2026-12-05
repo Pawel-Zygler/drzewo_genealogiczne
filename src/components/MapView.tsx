@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TreeStore } from '../data/store';
 import { useTree } from '../data/useTree';
-import { TOWNS, distanceKm, fold, hasRoute, project, routeOf } from '../data/places';
+import { TOWNS, distanceKm, fold, hasPoint, hasRoute, project, routeOf } from '../data/places';
+import { viewerId } from '../data/kinship';
 import { buildJourney, fit, kindLabel, momentAt, timeOfArrival, type Box } from '../data/journey';
 import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
@@ -59,11 +60,12 @@ export default function MapView({ store }: { store: TreeStore }) {
     const list = [...(nodes || [])].sort((a, b) => a.label.localeCompare(b.label, 'pl'));
     return [...list.filter(hasRoute), ...list.filter(p => !hasRoute(p))];
   }, [nodes]);
+  const me = useMemo(() => viewerId(nodes || []), [nodes]);
   const person =
     (personId && byId.get(personId)) ||
-    people.find(p => hasRoute(p) && p.label.includes('(Ty)')) ||
+    people.find(p => p.id === me && hasRoute(p)) ||
     people.find(hasRoute) ||
-    people.find(p => p.label.includes('(Ty)')) ||
+    people.find(p => p.id === me) ||
     people[0] ||
     null;
 
@@ -71,6 +73,12 @@ export default function MapView({ store }: { store: TreeStore }) {
   const routeKey = JSON.stringify(steps);
   const journey = useMemo(() => buildJourney(steps), [routeKey]);
   const pts = journey.points;
+  // Place i of the list -> its point on the map (-1 when it has no coordinates). Matched by position, not by
+  // object: the steps are rebuilt whenever the tree is fetched again, while the journey is kept for the same road.
+  const pointOf = useMemo(() => {
+    let k = 0;
+    return steps.map(s => (hasPoint(s.place) ? k++ : -1));
+  }, [steps]);
 
   // A new person or a changed road starts the trip from the beginning.
   useEffect(() => {
@@ -333,7 +341,7 @@ export default function MapView({ store }: { store: TreeStore }) {
             </p>
             <ol>
               {steps.map((s, i) => {
-                const index = pts.findIndex(p => p.step === s);
+                const index = pointOf[i];
                 const cls = index < 0 ? 'off' : index === moment.reached && moment.heading === null ? 'here' : index <= moment.reached ? 'seen' : '';
                 return (
                   <li key={i} className={cls} aria-current={cls === 'here' ? 'step' : undefined}>

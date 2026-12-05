@@ -1,3 +1,4 @@
+import { viewerId } from './kinship';
 import type { Person } from './treeOps';
 
 // Data for the "Rodowód" view (version 3): a pedigree chart numbered the
@@ -52,6 +53,16 @@ export function ancestorDepth(nodes: Person[], id: string): number {
 
 /** A good person to start the chart from: the one with the most known ancestors. */
 export function defaultPedigreeRoot(nodes: Person[]): string | null {
+  // The tree is told from "Ty". With no parents of your own entered, your child shows both sides of the family.
+  const me = viewerId(nodes);
+  const map = new Map(nodes.map(n => [n.id, n]));
+  const mine = me ? map.get(me) : undefined;
+  if (mine) {
+    if (mine.parents.some(r => map.has(r.id))) return mine.id;
+    const kids = mine.children.map(r => r.id).filter(id => map.has(id));
+    if (kids.length) return kids.reduce((a, b) => (knownAncestors(nodes, b, 5) > knownAncestors(nodes, a, 5) ? b : a));
+    return mine.id;
+  }
   let best: string | null = null;
   let bestScore = -1;
   for (const n of nodes) {

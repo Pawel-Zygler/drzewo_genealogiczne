@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { TreeStore } from '../data/store';
 import { lifeSpan, useTree } from '../data/useTree';
 import { founders, layoutDescendants, D } from '../data/descendants';
+import { viewerId } from '../data/kinship';
 import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
@@ -19,16 +20,20 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
   const [selectedId, setSelectedId] = useState<string | null | undefined>(undefined);
 
   const familyList = useMemo(() => (nodes ? founders(nodes) : []), [nodes]);
-  const activeRoot =
-    rootId === 'all' || byId.has(rootId) ? rootId : rootId === 'auto' && familyList.length ? familyList[0].id : 'all';
-  const layout = useMemo(() => layoutDescendants(nodes || [], activeRoot), [nodes, activeRoot]);
-
   // Which family chart each person appears in, so the board can follow the person being edited.
   const familyOfPerson = useMemo(() => {
     const m = new Map<string, string>();
     familyList.forEach(f => layoutDescendants(nodes || [], f.id).nodes.forEach(n => m.has(n.id) || m.set(n.id, f.id)));
     return m;
   }, [nodes, familyList]);
+  // "auto" (phones) opens on the family "Ty" belongs to, else the biggest one.
+  const myFamily = useMemo(() => {
+    const me = viewerId(nodes || []);
+    return (me && familyOfPerson.get(me)) || familyList[0]?.id || null;
+  }, [nodes, familyOfPerson, familyList]);
+  const activeRoot =
+    rootId === 'all' || byId.has(rootId) ? rootId : rootId === 'auto' && myFamily ? myFamily : 'all';
+  const layout = useMemo(() => layoutDescendants(nodes || [], activeRoot), [nodes, activeRoot]);
 
   // With one family shown (the default on phones), a person added or connected elsewhere would stay
   // off the board. Switch to the family that now holds them, or to the person alone if they are in none.
