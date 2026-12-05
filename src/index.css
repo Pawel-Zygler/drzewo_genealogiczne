@@ -1655,3 +1655,11 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 .tl-rows { padding-top: 34px; }
 .tl-row:first-of-type { margin-top: 0; }
 .tl-era.tick b { top: 17px; }
+@media (max-width: 640px) {
+  .ff-toolbar .ff-search { flex: 1 1 100%; }
+  .ff-toolbar .alt-seg { flex: 1 1 auto; }
+  .ff-toolbar .alt-seg button { flex: 1; }
+}
+@media (max-width: 640px) {
+  .chalk .alt-toolbar .alt-field { flex: 1 1 150px; min-width: 150px; }
+}
