@@ -21,9 +21,16 @@ export function siblingIds(p: Person, byId: Map<string, Person>): string[] {
   return [...ids];
 }
 
+/** Men before women, otherwise the listed order (stable). */
+export function menFirst<T extends { gender?: unknown }>(people: T[]): T[] {
+  const rank = (x: T) => (String(x.gender) === 'male' ? 0 : String(x.gender) === 'female' ? 1 : 0.5);
+  return people.map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map(e => e.x);
+}
+
 export function familyOf(p: Person, byId: Map<string, Person>): Family {
   return {
-    parents: pick(byId, p.parents.map(r => r.id)),
+    // Father first, so the parents stand as a couple everywhere else: man left, wife right.
+    parents: menFirst(pick(byId, p.parents.map(r => r.id))),
     spouses: pick(byId, p.spouses.map(r => r.id)),
     siblings: pick(byId, siblingIds(p, byId)),
     children: pick(byId, p.children.map(r => r.id)),

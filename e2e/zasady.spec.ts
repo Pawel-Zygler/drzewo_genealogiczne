@@ -212,3 +212,47 @@ test.describe('zasada 13: w widoku „Całość” linie nie przechodzą przez p
     expect(hits).toEqual([]);
   });
 });
+
+test.describe('zasada 14: mężczyzna stoi po lewej, żona po prawej we wszystkich widokach', () => {
+  // Wives written first in the data; Hania was born into the family and married Jacek from outside.
+  const RODZINA: SeedPerson[] = [
+    { id: 'jadwiga', label: 'Jadwiga Wiewióra', gender: 'female', spouses: m('jan'), children: r('hania') },
+    { id: 'jan', label: 'Jan Wiewióra', gender: 'male', spouses: m('jadwiga'), children: r('hania') },
+    { id: 'hania', label: 'Hanna Wiewióra', gender: 'female', parents: r('jadwiga', 'jan'), spouses: m('jacek'), children: r('gosia') },
+    { id: 'jacek', label: 'Jacek Kujawski', gender: 'male', spouses: m('hania'), children: r('gosia') },
+    { id: 'gosia', label: 'Gosia Kujawska', gender: 'female', parents: r('hania', 'jacek') },
+  ];
+  const centerX = async (page: import('@playwright/test').Page, name: string) => {
+    // The innermost element in the drawing whose text starts with the name (not the family picker).
+    const el = page.locator('main :not(option)', { hasText: new RegExp(`^${name}`) }).filter({ hasNot: page.locator('*', { hasText: new RegExp(`^${name}`) }) }).first();
+    const b = (await el.boundingBox())!;
+    return b.x + b.width / 2;
+  };
+  const leftOf = async (page: import('@playwright/test').Page, man: string, woman: string) =>
+    expect(await centerX(page, man)).toBeLessThan(await centerX(page, woman));
+
+  test('Rodami: także kobieta z rodu stoi na prawo od męża; ród nazwany „Jan … i Jadwiga …”', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('?widok=2');
+    await expect(page.getByLabel('Ród').locator('option', { hasText: 'Jan Wiewióra i Jadwiga Wiewióra' })).toHaveCount(1);
+    await leftOf(page, 'Jan Wiewióra', 'Jadwiga Wiewióra');
+    await leftOf(page, 'Jacek Kujawski', 'Hanna Wiewióra');
+  });
+
+  test('Całość z filtrem osoby („Rodzina Gosi”)', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.goto('?widok=1');
+    await page.getByRole('button', { name: 'Rodzina Gosi' }).click();
+    await leftOf(page, 'Jacek Kujawski', 'Hanna Wiewióra');
+    await leftOf(page, 'Jan Wiewióra', 'Jadwiga Wiewióra');
+  });
+
+  test('Wokół osoby: ojciec przed matką w rzędzie rodziców', async ({ page }) => {
+    await seed(page, RODZINA);
+    await page.addInitScript(() => localStorage.setItem('drzewo.wokol', 'gosia'));
+    await page.goto('?widok=4');
+    const parents = page.getByRole('region', { name: 'Rodzice' }).getByRole('button');
+    await expect(parents.first()).toHaveAccessibleName(/Jacek Kujawski/);
+    await expect(parents.nth(1)).toHaveAccessibleName(/Hanna Wiewióra/);
+  });
+});
