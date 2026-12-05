@@ -10,6 +10,7 @@ import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
+import FanChart, { fanSize, type FanColor } from './FanChart';
 import { formatDate } from '../data/dates';
 
 const BOX_W = 236;
@@ -30,10 +31,25 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
   const [rootId, setRootId] = useState<string | null>(null);
   const [gens, setGens] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<string | null | undefined>(undefined);
+  // "Schemat" (boxes in columns) or "Wachlarz" (rings, like FamilySearch and MyHeritage fan charts).
+  const [shape, setShape] = useState<'chart' | 'fan'>(() => {
+    try {
+      return localStorage.getItem('drzewo.rodowod') === 'fan' ? 'fan' : 'chart';
+    } catch {
+      return 'chart';
+    }
+  });
+  const [fanColor, setFanColor] = useState<FanColor>('rod');
+  const chooseShape = (s: 'chart' | 'fan') => {
+    setShape(s);
+    try {
+      localStorage.setItem('drzewo.rodowod', s);
+    } catch {}
+  };
 
   const activeRoot = rootId && byId.has(rootId) ? rootId : nodes ? defaultPedigreeRoot(nodes) : null;
   const depth = useMemo(() => (nodes && activeRoot ? ancestorDepth(nodes, activeRoot) : 1), [nodes, activeRoot]);
-  const autoGens = Math.min(Math.max(depth, 3), isPhone() ? 3 : 5);
+  const autoGens = shape === 'fan' ? Math.min(Math.max(depth, 4), isPhone() ? 4 : 5) : Math.min(Math.max(depth, 3), isPhone() ? 3 : 5);
   const G = gens ?? autoGens;
 
   // A newly chosen person gets the automatic number of generations again.
@@ -65,6 +81,19 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
           ))}
         </select>
       </label>
+      <span className="alt-seg" role="group" aria-label="Kształt">
+        <button className={shape === 'chart' ? 'on' : ''} aria-pressed={shape === 'chart'} onClick={() => chooseShape('chart')}>Schemat</button>
+        <button className={shape === 'fan' ? 'on' : ''} aria-pressed={shape === 'fan'} onClick={() => chooseShape('fan')}>Wachlarz</button>
+      </span>
+      {shape === 'fan' && (
+        <label className="alt-field">
+          <span>Kolor:</span>
+          <select value={fanColor} onChange={e => setFanColor(e.target.value as FanColor)} aria-label="Kolor wachlarza">
+            <option value="rod">według rodu</option>
+            <option value="dane">według kompletności danych</option>
+          </select>
+        </label>
+      )}
       <span className="alt-field">
         <span>Pokolenia:</span>
         <span className="alt-seg">
@@ -126,8 +155,8 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
         </span>
         <span className="ped-body">
           {maidenLine(p) && <span className="ped-maiden">{maidenLine(p)}</span>}
-          <Row k="ur." v={formatDate(p.born)} />
-          <Row k="zm." v={formatDate(p.died)} />
+          {p.born && <Row k="ur." v={formatDate(p.born)} />}
+          {p.died && <Row k="zm." v={formatDate(p.died)} />}
           {p.role && <span className="ped-note">{p.role}</span>}
         </span>
       </button>
@@ -161,6 +190,25 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
       )}
     </>
   );
+
+  if (shape === 'fan') {
+    const size = fanSize(G);
+    return (
+      <ZoomCanvas width={size.width} height={size.height + 40} fitKey={`fan-${activeRoot}-${G}-${nodes ? 1 : 0}`} minFitPhone={0.5} className="pedigree fan-view" toolbar={toolbar} overlay={overlay}>
+        <FanChart
+          slots={slots}
+          G={G}
+          byId={byId}
+          photos={photos}
+          color={fanColor}
+          selectedId={selectedId}
+          readOnly={store.readOnly}
+          onPick={setSelectedId}
+          onEmpty={setSelectedId}
+        />
+      </ZoomCanvas>
+    );
+  }
 
   return (
     <ZoomCanvas width={width} height={height} fitKey={`${activeRoot}-${G}-${nodes ? 1 : 0}`} minFitPhone={0.42} className="pedigree" toolbar={toolbar} overlay={overlay}>

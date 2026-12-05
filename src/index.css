@@ -1520,3 +1520,57 @@ body {
   .chalk .alt-toolbar .alt-field > span { display: none; }
   .chalk .alt-toolbar .alt-field select { width: 100%; max-width: 100%; min-width: 0; }
 }
+
+/* ---------- Version 6: Pokrewieństwo (kinship path between two people) ---------- */
+.kin-view .alt-toolbar .alt-field select { max-width: 280px; }
+.kin-swap { font-size: 18px !important; line-height: 1; min-width: 40px; }
+.kin-body { padding: 28px 24px 60px; }
+.kin-answer { max-width: 720px; margin: 0 auto 24px; text-align: center; }
+.kin-q { color: var(--muted); margin: 0 0 6px; }
+.kin-q b { color: var(--ink); font-weight: 500; }
+.kin-answer h2 { font-family: var(--serif); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 0; color: var(--ink); }
+.kin-sub { color: var(--muted); margin: 8px 0 0; }
+.kin-chains { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 56px; }
+.kin-chain h3 { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--muted); font-size: 18px; margin: 0 0 8px; text-align: center; }
+.kin-note { font-size: 14px; color: var(--muted); text-align: center; margin: -4px 0 8px; }
+.kin-chain ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
+.kin-chain li { display: flex; flex-direction: column; align-items: center; }
+.kin-link { position: relative; display: block; padding: 8px 0 8px 18px; font-size: 13px; color: var(--muted); min-height: 40px; }
+.kin-link::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; border-left: 2px dashed var(--thread); }
+.kin-link.marriage::before { border-left: 2px dotted var(--line); }
+.kin-card {
+  display: flex; align-items: center; gap: 10px; width: 260px; text-align: left;
+  font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; cursor: pointer;
+}
+.kin-card:hover { border-color: var(--ink); }
+.kin-card.end { border: 2px solid var(--thread); }
+.kin-card img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.kin-card.gone img { filter: grayscale(1); }
+.kin-card span { display: flex; flex-direction: column; min-width: 0; }
+.kin-card strong { font-family: var(--serif); font-size: 16px; }
+.kin-card em { font-family: var(--serif); font-size: 13px; }
+.kin-card small { font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) {
+  .kin-view .alt-toolbar .alt-field { flex: 1 1 40%; }
+  .kin-view .alt-toolbar .alt-field select { width: 100%; max-width: none; }
+  .kin-body { padding: 18px 12px 60px; }
+}
+
+/* ---------- Rodowód: Wachlarz (fan chart) ---------- */
+.fan-wrap { position: relative; margin: 0 auto; }
+.fan { display: block; overflow: visible; font-family: var(--sans); }
+.fan-side { fill: var(--muted); font-size: 14px; font-style: italic; font-family: var(--serif); }
+.fan-cell path { fill: var(--paper); stroke: var(--linen); stroke-width: 2; }
+path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; stroke-width: 1; }
+.fan-cell.empty path { fill: transparent; stroke: var(--rule); stroke-dasharray: 4 4; stroke-width: 1.2; }
+.fan-cell { cursor: pointer; outline: none; }
+.fan-cell:hover path, .fan-cell:focus-visible path { filter: brightness(0.94); stroke: var(--ink); stroke-width: 1.5; }
+.fan-cell.selected path { stroke: var(--thread); stroke-width: 3; }
+.fan-cell text { text-anchor: middle; dominant-baseline: middle; fill: var(--ink); font-weight: 700; font-family: var(--serif); pointer-events: none; }
+.fan-cell text .sub { font-weight: 400; font-family: var(--sans); font-size: 0.85em; }
+.fan-cell.empty text { fill: var(--thread); font-weight: 500; font-family: var(--sans); }
+.fan-root path { fill: var(--ink); cursor: pointer; }
+.fan-root text { fill: var(--paper); font-family: var(--serif); font-weight: 700; font-size: 17px; pointer-events: none; }
+.fan-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 14px; color: var(--ink); }
+.fan-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--rule); }
