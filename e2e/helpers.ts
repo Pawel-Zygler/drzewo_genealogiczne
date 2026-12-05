@@ -150,6 +150,9 @@ export class View {
   }
 
   async unlink(kind: Kind, label: string) {
+    // "Odłącz" is tucked behind a toggle so it cannot be pressed by accident.
+    const toggle = this.panel.getByRole('button', { name: 'Odłącz kogoś z krewnych…' });
+    if (await toggle.isVisible()) await toggle.click();
     await this.panelList(kind).filter({ hasText: label }).getByRole('button', { name: 'Odłącz' }).click();
     await expect(this.panelList(kind).filter({ hasText: label })).toHaveCount(0);
   }

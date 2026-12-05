@@ -8,6 +8,7 @@ import PersonPanel from './PersonPanel';
 import { avatarUrl } from './PersonNode';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
+import Hourglass from './Hourglass';
 
 // Version 4: one person at a time, with their closest family sewn around them.
 // Click a relative to move to them; the side column shows how they are related
@@ -30,6 +31,21 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
   const [move, setMove] = useState<Move>('jump');
   const [trail, setTrail] = useState<string[]>([]);
   const [panelId, setPanelId] = useState<string | null | undefined>(undefined);
+  // "Najbliżsi" (the family around one person) or "Klepsydra" (ancestors up, descendants down).
+  const [shape, setShape] = useState<'near' | 'hourglass'>(() => {
+    try {
+      return localStorage.getItem('drzewo.wokol.ksztalt') === 'hourglass' ? 'hourglass' : 'near';
+    } catch {
+      return 'near';
+    }
+  });
+  const [depth, setDepth] = useState({ up: 2, down: 2 });
+  const chooseShape = (s: 'near' | 'hourglass') => {
+    setShape(s);
+    try {
+      localStorage.setItem('drzewo.wokol.ksztalt', s);
+    } catch {}
+  };
 
   const me = useMemo(() => (nodes ? viewerId(nodes) : null), [nodes]);
   const activeId = focusId && byId.has(focusId) ? focusId : me;
@@ -82,8 +98,11 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
   return (
     <div className="alt-view ff">
       <div className="alt-toolbar ff-toolbar">
-        <p className="row-hint">Znajdź osobę albo dodaj nową</p>
         {nodes && <Search people={nodes} onPick={id => go(id, 'jump')} />}
+        <span className="alt-seg" role="group" aria-label="Układ">
+          <button className={shape === 'near' ? 'on' : ''} aria-pressed={shape === 'near'} onClick={() => chooseShape('near')}>Najbliżsi</button>
+          <button className={shape === 'hourglass' ? 'on' : ''} aria-pressed={shape === 'hourglass'} onClick={() => chooseShape('hourglass')}>Klepsydra</button>
+        </span>
         {!store.readOnly && (
           <button className="ff-add" onClick={() => setPanelId(null)}><Icon name="plus" /> Dodaj osobę</button>
         )}
@@ -97,7 +116,19 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
             Drzewo jest puste.{!store.readOnly && ' Kliknij „Dodaj osobę”, aby zacząć.'}
           </p>
         )}
-        {person && fam && (
+        {person && shape === 'hourglass' && (
+          <Hourglass
+            person={person}
+            byId={byId}
+            photos={photos}
+            up={depth.up}
+            down={depth.down}
+            onGo={id => go(id, 'jump')}
+            onOpen={id => setPanelId(id)}
+            onMore={dir => setDepth(d => ({ ...d, [dir]: Math.min(5, d[dir] + 1) }))}
+          />
+        )}
+        {person && fam && shape === 'near' && (
           <>
             <div className={`ff-stage from-${move}`} ref={stageRef} key={person.id}>
               <svg className="ff-thread" aria-hidden="true">
@@ -158,6 +189,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
               )}
             </div>
 
+            {!(path && path.length === 0 && !trail.some(id => byId.has(id) && id !== person.id)) && (
             <aside className="ff-aside">
               <h3>Jak jesteśmy spokrewnieni</h3>
               {path === null ? (
@@ -195,6 +227,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
                 </>
               )}
             </aside>
+            )}
           </>
         )}
         {error && <div className="tree-toast" role="alert" onClick={() => setError(null)}>{error}</div>}

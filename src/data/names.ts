@@ -44,3 +44,11 @@ export function suggestSurname(person: Person, kind: RelKind, nodes: Person[], c
 export function maidenLine(p: { gender?: string; maidenName?: string }): string {
   return p.gender === 'female' && p.maidenName?.trim() ? `z d. ${p.maidenName.trim()}` : '';
 }
+
+/** Name for pick lists: two people with the same name get their description (or a parent) added, e.g. "Marzena (Żona Marcina)". */
+export function pickLabel(p: Person, nodes: Person[]): string {
+  if (nodes.filter(n => n.label === p.label).length < 2) return p.label;
+  const parent = nodes.find(n => n.id === p.parents[0]?.id);
+  const hint = p.role || (parent ? `dziecko: ${parent.label}` : p.born || '');
+  return hint ? `${p.label} (${hint})` : p.label;
+}

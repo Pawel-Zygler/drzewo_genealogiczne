@@ -3,22 +3,29 @@ import RelativesTreeViewer from './components/RelativesTreeViewer';
 import ChalkboardTree from './components/ChalkboardTree';
 import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
+import KinshipView from './components/KinshipView';
+import TimelineView from './components/TimelineView';
 import SnapshotPicker, { dayLabel } from './components/SnapshotPicker';
 import TreeHeader from './components/TreeHeader';
+import GapsPanel, { GapsButton } from './components/GapsPanel';
 
 // The map brings its own country outlines, so it loads only when opened.
 const MapView = lazy(() => import('./components/MapView'));
 import { createLocalStore, createStore, NoAccessError, type TreeStore } from './data/store';
 
 // Ids stay as they were (links with ?widok=N keep working); the order is the one shown in the header.
+// "Drzewo" covers two layouts: by family (2, the default) and the whole tree at once (1, the former "Klasyczny").
 const VERSIONS = [
-  { id: '2', label: 'Tablica', title: 'Potomkowie od założycieli rodu' },
-  { id: '4', label: 'Wokół osoby', title: 'Jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść' },
-  { id: '3', label: 'Rodowód', title: 'Przodkowie jednej osoby, numerowani jak w tablicy rodowodowej' },
-  { id: '1', label: 'Klasyczny', title: 'Całe drzewo z portretami' },
-  { id: '5', label: 'Mapa', title: 'Miejsca zamieszkania jednej osoby i droga między nimi' },
+  { id: '2', label: 'Drzewo', title: 'Potomkowie rodów albo całe drzewo naraz', tab: true },
+  { id: '1', label: 'Drzewo', title: 'Całe drzewo naraz', tab: false },
+  { id: '4', label: 'Wokół osoby', title: 'Jedna osoba i jej najbliżsi; kliknij krewnego, aby do niego przejść', tab: true },
+  { id: '3', label: 'Rodowód', title: 'Przodkowie jednej osoby: schemat albo wachlarz', tab: true },
+  { id: '6', label: 'Pokrewieństwo', title: 'Jak dwie osoby są spokrewnione: nitka krewnych między nimi', tab: true },
+  { id: '7', label: 'Oś życia', title: 'Kto żył kiedy, na tle historii', tab: true },
+  { id: '5', label: 'Mapa', title: 'Miejsca zamieszkania jednej osoby i droga między nimi', tab: true },
 ] as const;
 type Version = (typeof VERSIONS)[number]['id'];
+const tabOf = (v: Version): Version => (v === '1' ? '2' : v);
 
 const LS_VERSION = 'drzewo.widok';
 
@@ -40,6 +47,7 @@ function App() {
   const [snapshotDay, setSnapshotDay] = useState<string | null>(null);
   const [snapshotStore, setSnapshotStore] = useState<TreeStore | null>(null);
   const cloudflare = import.meta.env.MODE === 'cloudflare';
+  const [gapsOpen, setGapsOpen] = useState(false);
 
   useEffect(() => {
     if (!snapshotDay) return setSnapshotStore(null);
@@ -81,26 +89,40 @@ function App() {
 
   const viewStore = snapshotDay ? snapshotStore : store;
 
+  const layoutSwitch = (
+    <span className="alt-seg" role="group" aria-label="Układ drzewa">
+      <button className={version === '2' ? 'on' : ''} aria-pressed={version === '2'} onClick={() => choose('2')}>
+        Rodami
+      </button>
+      <button className={version === '1' ? 'on' : ''} aria-pressed={version === '1'} onClick={() => choose('1')}>
+        Całość
+      </button>
+    </span>
+  );
+
   return (
     <div className={`app-container v${version}`}>
-      <header className="header">
+      <header className="header slim">
         <TreeHeader store={viewStore} />
-        <p className="row-hint">Widok drzewa</p>
-        <nav className="version-switch" aria-label="Wersja widoku">
-          {VERSIONS.map(v => (
+        <nav className="version-switch" aria-label="Widok drzewa">
+          {VERSIONS.filter(v => v.tab).map(v => (
             <button
               key={v.id}
-              className={version === v.id ? 'on' : ''}
-              aria-pressed={version === v.id}
+              className={tabOf(version) === v.id ? 'on' : ''}
+              aria-pressed={tabOf(version) === v.id}
               title={v.title}
-              onClick={() => choose(v.id)}
+              onClick={() => choose(v.id === '2' && version === '1' ? '1' : v.id)}
             >
               {v.label}
             </button>
           ))}
         </nav>
-        {cloudflare && <SnapshotPicker value={snapshotDay} onChange={setSnapshotDay} />}
+        <div className="header-actions">
+          {store && !snapshotDay && <GapsButton store={store} open={gapsOpen} onToggle={() => setGapsOpen(o => !o)} />}
+          {cloudflare && <SnapshotPicker value={snapshotDay} onChange={setSnapshotDay} />}
+        </div>
       </header>
+      {gapsOpen && store && !snapshotDay && <GapsPanel store={store} onClose={() => setGapsOpen(false)} />}
       {snapshotDay && (
         <div className="snapshot-banner" role="status">
           Oglądasz kopię drzewa z {dayLabel(snapshotDay)} (zapisaną o północy). Nie można jej zmienić ani usunąć.
@@ -122,13 +144,17 @@ function App() {
             <MapView key={snapshotDay ?? 'live'} store={viewStore} />
           </Suspense>
         ) : version === '2' ? (
-          <ChalkboardTree key={snapshotDay ?? 'live'} store={viewStore} />
+          <ChalkboardTree key={snapshotDay ?? 'live'} store={viewStore} layoutSwitch={layoutSwitch} />
         ) : version === '4' ? (
           <FamilyFocus key={snapshotDay ?? 'live'} store={viewStore} />
+        ) : version === '7' ? (
+          <TimelineView key={snapshotDay ?? 'live'} store={viewStore} />
+        ) : version === '6' ? (
+          <KinshipView key={snapshotDay ?? 'live'} store={viewStore} />
         ) : version === '3' ? (
           <PedigreeChart key={snapshotDay ?? 'live'} store={viewStore} />
         ) : (
-          <RelativesTreeViewer key={snapshotDay ?? 'live'} store={viewStore} />
+          <RelativesTreeViewer key={snapshotDay ?? 'live'} store={viewStore} layoutSwitch={layoutSwitch} />
         )}
       </main>
     </div>

@@ -13,7 +13,8 @@ test.describe('Wokół osoby: zdjęcia', () => {
     await v.openPanel();
     await expect(v.panel.getByRole('button', { name: 'Usuń zdjęcie' })).toHaveCount(0);
     await v.uploadPhoto(RED);
-    await expect(v.panel.getByRole('button', { name: 'Usuń zdjęcie' })).toBeVisible();
+    // Removing a photo sits in the edit form now, not right under the name.
+    await expect(v.panel.getByRole('button', { name: 'Usuń zdjęcie' })).toHaveCount(0);
     await expect.poll(() => v.focusPhoto()).toMatch(/^data:image\/jpeg/);
     const red = await v.focusPhoto();
     await expect(v.panel.getByRole('img', { name: 'Jan Kowalski (Ty)' })).toHaveAttribute('src', red!);
@@ -24,9 +25,13 @@ test.describe('Wokół osoby: zdjęcia', () => {
     expect(blue).toMatch(/^data:image\/jpeg/);
     expect((await v.saved()).photos).toEqual({ jan: blue });
 
+    await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
     await v.panel.getByRole('button', { name: 'Usuń zdjęcie' }).click();
     await expect.poll(() => v.focusPhoto()).toBe(initials);
     expect((await v.saved()).photos).toEqual({});
+    // ...and can be put back for a few seconds.
+    await v.panel.getByRole('button', { name: 'Cofnij' }).click();
+    await expect.poll(() => v.focusPhoto()).toBe(blue);
   });
 
   test('zdjęcie zostaje po odświeżeniu i widać je na karcie krewnego', async ({ page }) => {

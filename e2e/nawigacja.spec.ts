@@ -9,7 +9,8 @@ test.describe('Wokół osoby: poruszanie się po rodzinie', () => {
     await expect(v.card('córka', 'Ola Kowalska')).toBeVisible();
     await expect(v.band('parent')).toHaveCount(0);
     await expect(page.getByText('● Tryb lokalny')).toBeVisible();
-    await expect(v.kinship).toContainText('To Ty.');
+    // Nothing to explain about yourself: the kinship column appears once someone else is picked.
+    await expect(page.locator('.ff-aside')).toHaveCount(0);
   });
 
   test('klik w krewnego przenosi do niego i pokazuje, jak jesteście spokrewnieni', async ({ page }) => {

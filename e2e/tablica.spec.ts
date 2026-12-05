@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seed, type SeedPerson, fillName } from './helpers';
 
-// Tablica (?widok=2). On a phone it shows one family at a time (the biggest first),
+// Drzewo by family (?widok=2). It opens on the family of "Ty", one family at a time,
 // so a person added or connected in another family must bring that family onto the board.
 
 const blood = (...ids: string[]) => ids.map(id => ({ id, type: 'blood' as const }));
@@ -27,7 +27,8 @@ const panel = (page: Page) => page.getByRole('complementary', { name: 'Szczegó�
 test('nowa osoba z rodzicem z innego rodu pojawia się na tablicy pod tym rodzicem', async ({ page }) => {
   await seed(page, FAMILY);
   await page.goto('?widok=2');
-  await expect(node(page, 'Adam Duży')).toHaveCount(1);
+  // Opens on the family of "Ty".
+  await expect(node(page, 'Jan Kowalski (Ty)')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Dodaj osobę' }).click();
   await fillName(panel(page), 'Test Osoba');
@@ -54,7 +55,7 @@ test('nowa osoba z rodzicem z innego rodu pojawia się na tablicy pod tym rodzic
 test('przycisk zamknięcia panelu jest duży (min. 44 px)', async ({ page }) => {
   await seed(page, FAMILY);
   await page.goto('?widok=2');
-  await node(page, 'Kuba Duży').click();
+  await node(page, 'Anna Kowalska').click();
   const close = panel(page).getByRole('button', { name: 'Zamknij' });
   const box = (await close.boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(44);

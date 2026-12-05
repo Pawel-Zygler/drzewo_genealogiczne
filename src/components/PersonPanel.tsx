@@ -43,12 +43,15 @@ const KIND_LABEL: Record<RelKind, string> = {
   sibling: 'rodzeństwo',
 };
 
-const GROUPS: { key: 'parents' | 'spouses' | 'siblings' | 'children'; title: string }[] = [
-  { key: 'parents', title: 'Rodzice' },
-  { key: 'spouses', title: 'Małżonkowie' },
-  { key: 'siblings', title: 'Rodzeństwo' },
-  { key: 'children', title: 'Dzieci' },
+const GROUPS: { key: 'parents' | 'spouses' | 'siblings' | 'children'; title: string; kind: RelKind }[] = [
+  { key: 'parents', title: 'Rodzice', kind: 'parent' },
+  { key: 'spouses', title: 'Małżonkowie', kind: 'spouse' },
+  { key: 'siblings', title: 'Rodzeństwo', kind: 'sibling' },
+  { key: 'children', title: 'Dzieci', kind: 'child' },
 ];
+
+/** The last thing removed from the panel, kept for a few seconds so it can be put back. */
+type Undo = { text: string; restore: () => Promise<void> };
 
 export default function PersonPanel({ personId, nodes, photos, store, onSelect, onFocus, onError, canFocus = true, startInEdit = false }: Props) {
   const person = personId ? nodes.find(n => n.id === personId) || null : null;
@@ -57,10 +60,19 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Unlinking and removing a photo are tucked away (they used to sit right under the name) and can be undone.
+  const [unlinking, setUnlinking] = useState(false);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 8000);
+    return () => clearTimeout(t);
+  }, [undo]);
 
   useEffect(() => {
     setMode(personId && !startInEdit ? 'view' : 'edit');
     setConfirmDelete(false);
+    setUnlinking(false);
   }, [personId, startInEdit]);
 
   useEffect(() => {
@@ -122,13 +134,33 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
             {(person.born || person.died) && (
               <div className="muted">{[person.born && `ur. ${formatDate(person.born)}`, person.died && `zm. ${formatDate(person.died)}`].filter(Boolean).join(' · ')}</div>
             )}
-            {photos[person.id] && !readOnly && (
-              <button className="link-btn" onClick={() => run(() => store.setPhoto(person.id, null))}>Usuń zdjęcie</button>
+            {photos[person.id] && !readOnly && mode === 'edit' && (
+              <button
+                className="link-btn danger-text"
+                onClick={() => {
+                  const before = photos[person.id];
+                  run(async () => {
+                    await store.setPhoto(person.id, null);
+                    setUndo({ text: 'Usunięto zdjęcie.', restore: () => store.setPhoto(person.id, before) });
+                  });
+                }}
+              >
+                Usuń zdjęcie
+              </button>
             )}
           </div>
         </div>
       ) : (
         <h2 style={{ marginTop: 0 }}>Nowa osoba</h2>
+      )}
+
+      {undo && (
+        <div className="panel-undo" role="status">
+          <span>{undo.text}</span>
+          <button className="link-btn" disabled={busy} onClick={() => { const u = undo; setUndo(null); run(u.restore); }}>
+            Cofnij
+          </button>
+        </div>
       )}
 
       {mode === 'edit' && (
@@ -222,11 +254,19 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
                           <img src={photos[other.id] || avatarUrl(other)} alt="" />
                           <span>{other.label}</span>
                         </button>
-                        {!readOnly && <button
+                        {!readOnly && unlinking && <button
                           className="rel-remove"
                           title="Usuń to powiązanie (osoba zostaje w drzewie)"
                           disabled={busy}
-                          onClick={() => run(() => store.update(ns => removeRelation(ns, person.id, other.id)))}
+                          onClick={() =>
+                            run(async () => {
+                              await store.update(ns => removeRelation(ns, person.id, other.id));
+                              setUndo({
+                                text: `Odłączono: ${other.label}.`,
+                                restore: () => store.update(ns => addRelation(ns, person.id, other.id, g.kind)),
+                              });
+                            })
+                          }
                         >
                           Odłącz
                         </button>}
@@ -237,6 +277,12 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
               </div>
             );
           })}
+
+          {!readOnly && GROUPS.some(g => person[g.key].length) && (
+            <button className="link-btn unlink-toggle" onClick={() => setUnlinking(u => !u)} aria-pressed={unlinking}>
+              {unlinking ? 'Gotowe' : 'Odłącz kogoś z krewnych…'}
+            </button>
+          )}
 
           {!readOnly && <div className="panel-danger">
             {confirmDelete ? (

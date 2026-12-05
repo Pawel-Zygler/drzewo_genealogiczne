@@ -17,9 +17,13 @@ export default function SnapshotPicker({ value, onChange }: { value: string | nu
     listSnapshots().then(setSnaps);
   }, []);
   if (!snaps.length) return null;
+  // Rarely used, so it sits in a small menu instead of taking a row of the header.
   return (
+    <details className="header-menu">
+      <summary>Kopie</summary>
+      <div className="header-menu-pop">
     <label className="snapshot-picker" title="Kopia całego drzewa zapisywana codziennie o północy. Można ją tylko oglądać.">
-      <span>Wersja:</span>
+      <span>Wersja drzewa:</span>
       <select value={value ?? ''} onChange={e => onChange(e.target.value || null)}>
         <option value="">Aktualna</option>
         {snaps.map(s => (
@@ -29,5 +33,8 @@ export default function SnapshotPicker({ value, onChange }: { value: string | nu
         ))}
       </select>
     </label>
+      <p className="header-menu-note">Kopia całego drzewa jest zapisywana codziennie o północy. Można ją tylko oglądać.</p>
+      </div>
+    </details>
   );
 }

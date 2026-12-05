@@ -1,34 +1,37 @@
 import { maidenLine } from '../data/names';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { TreeStore } from '../data/store';
 import { lifeSpan, useTree } from '../data/useTree';
 import { founders, layoutDescendants, D } from '../data/descendants';
+import { viewerId } from '../data/kinship';
 import { avatarUrl } from './PersonNode';
 import PersonPanel from './PersonPanel';
 import ZoomCanvas from './ZoomCanvas';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
 
-const HEART = 'M0 4 C-2 -1 -9 -1 -9 4.5 C-9 9 -3 12 0 15 C3 12 9 9 9 4.5 C9 -1 2 -1 0 4 Z';
-
-/** Version 2: descendant chart on a chalkboard, couples joined by a heart. */
-export default function ChalkboardTree({ store }: { store: TreeStore }) {
+/** Version 2 ("Drzewo", by family): descendants of each founding couple. */
+export default function ChalkboardTree({ store, layoutSwitch }: { store: TreeStore; layoutSwitch?: ReactNode }) {
   const { nodes, byId, photos, error, setError } = useTree(store);
-  // On a phone all families side by side are too small to read, so start with the biggest one.
-  const [rootId, setRootId] = useState(() => (window.innerWidth < 640 ? 'auto' : 'all'));
+  // All families side by side are too small to read, so start with the family of "Ty".
+  const [rootId, setRootId] = useState('auto');
   const [selectedId, setSelectedId] = useState<string | null | undefined>(undefined);
 
   const familyList = useMemo(() => (nodes ? founders(nodes) : []), [nodes]);
-  const activeRoot =
-    rootId === 'all' || byId.has(rootId) ? rootId : rootId === 'auto' && familyList.length ? familyList[0].id : 'all';
-  const layout = useMemo(() => layoutDescendants(nodes || [], activeRoot), [nodes, activeRoot]);
-
   // Which family chart each person appears in, so the board can follow the person being edited.
   const familyOfPerson = useMemo(() => {
     const m = new Map<string, string>();
     familyList.forEach(f => layoutDescendants(nodes || [], f.id).nodes.forEach(n => m.has(n.id) || m.set(n.id, f.id)));
     return m;
   }, [nodes, familyList]);
+  // "auto" (phones) opens on the family "Ty" belongs to, else the biggest one.
+  const myFamily = useMemo(() => {
+    const me = viewerId(nodes || []);
+    return (me && familyOfPerson.get(me)) || familyList[0]?.id || null;
+  }, [nodes, familyOfPerson, familyList]);
+  const activeRoot =
+    rootId === 'all' || byId.has(rootId) ? rootId : rootId === 'auto' && myFamily ? myFamily : 'all';
+  const layout = useMemo(() => layoutDescendants(nodes || [], activeRoot), [nodes, activeRoot]);
 
   // With one family shown (the default on phones), a person added or connected elsewhere would stay
   // off the board. Switch to the family that now holds them, or to the person alone if they are in none.
@@ -53,7 +56,7 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
 
   const toolbar = (
     <>
-      <p className="row-hint">Wybierz ród albo dodaj osobę</p>
+      {layoutSwitch}
       <label className="alt-field">
         <span>Ród:</span>
         <select value={activeRoot} onChange={e => setRootId(e.target.value)}>
@@ -86,20 +89,24 @@ export default function ChalkboardTree({ store }: { store: TreeStore }) {
   );
 
   const A = D.AVATAR;
+  // Open where "Ty" is, at a scale where names can be read; the rest of the family is a scroll away.
+  const me = viewerId(nodes || []);
+  const focus = layout.nodes.find(n => n.id === me) || layout.nodes[0];
   return (
-    <ZoomCanvas width={layout.width} height={layout.height} fitKey={`${activeRoot}-${nodes ? 1 : 0}`} focusX={layout.nodes[0]?.x} minFitPhone={0.62} className="chalk" toolbar={toolbar} overlay={overlay}>
+    <ZoomCanvas width={layout.width} height={layout.height} fitKey={`${activeRoot}-${nodes ? 1 : 0}`} focusX={focus?.x} focusY={activeRoot === 'all' ? undefined : focus?.y} minFit={activeRoot === 'all' ? undefined : 0.85} minFitPhone={0.62} className="chalk" toolbar={toolbar} overlay={overlay}>
       <svg width={layout.width} height={layout.height} className="chalk-lines">
         {/* Plain strokes: an SVG filter over the whole (very large) drawing made phones, Safari especially, slow or drop the lines. */}
-        <g fill="none" stroke="var(--thread)" strokeWidth="2" strokeDasharray="7 6" strokeLinecap="round" strokeLinejoin="round">
+        {/* Quiet solid lines for plain family ties; the red thread is kept for what is picked (see .selected). */}
+        <g fill="none" stroke="var(--line)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           {layout.lines.map((d, i) => <path key={i} d={d} />)}
+          {layout.hearts.map((h, i) => (
+            <path key={`c${i}`} d={`M ${h.x - D.COUPLE_GAP / 2} ${h.y} H ${h.x + D.COUPLE_GAP / 2}`} />
+          ))}
         </g>
-        {layout.hearts.map((h, i) => (
-          <path key={i} d={HEART} transform={`translate(${h.x} ${h.y - 7})`} fill="var(--thread)" />
-        ))}
         {layout.titles.map((t, i) => (
           <g key={i}>
             <text x={t.x} y={t.y} textAnchor="middle" className="chalk-title">{t.text}</text>
-            <path d={`M ${t.x - 60} ${t.y + 10} q 30 6 60 0 t 60 0`} fill="none" stroke="var(--thread)" strokeWidth="2" strokeDasharray="7 6" strokeLinecap="round" />
+            <path d={`M ${t.x - 60} ${t.y + 12} H ${t.x + 60}`} fill="none" stroke="var(--line)" strokeWidth="1.2" />
           </g>
         ))}
       </svg>

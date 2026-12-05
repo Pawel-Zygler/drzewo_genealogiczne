@@ -4,10 +4,10 @@ import { expect, test } from '@playwright/test';
 // and no filter may be cut off (on a phone the classic view's family buttons used to be).
 
 const VIEWS = [
-  { id: '2', name: 'Tablica' },
+  { id: '2', name: 'Drzewo: rodami' },
   { id: '4', name: 'Wokół osoby' },
   { id: '3', name: 'Rodowód' },
-  { id: '1', name: 'Klasyczny' },
+  { id: '1', name: 'Drzewo: całość' },
 ];
 
 for (const v of VIEWS) {
@@ -57,13 +57,13 @@ for (const v of VIEWS) {
   });
 }
 
-test('na telefonie trzy rzędy u góry mają podpisy, a „Dodaj osobę” ma plus', async ({ page, isMobile }) => {
+test('nagłówek jest niski: bez kafli z liczbami i podpisów nad rzędami, „Dodaj osobę” ma plus', async ({ page, isMobile }) => {
   await page.goto('?widok=2');
-  const hints = ['Drzewo w liczbach', 'Widok drzewa', 'Wybierz ród albo dodaj osobę'];
-  for (const h of hints) {
-    if (isMobile) await expect(page.getByText(h, { exact: true })).toBeVisible();
-    else await expect(page.getByText(h, { exact: true })).toBeHidden();
+  for (const h of ['Drzewo w liczbach', 'Widok drzewa', 'Wybierz ród albo dodaj osobę']) {
+    await expect(page.getByText(h, { exact: true })).toHaveCount(0);
   }
+  const header = (await page.locator('header.header').boundingBox())!;
+  expect(header.height).toBeLessThan(isMobile ? 120 : 90);
   const add = page.getByRole('button', { name: 'Dodaj osobę', exact: true });
   await expect(add.locator('svg.icon')).toHaveCount(1);
 });

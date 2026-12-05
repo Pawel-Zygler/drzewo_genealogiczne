@@ -12,6 +12,10 @@ type Props = {
   minFitPhone?: number;
   /** Drawing x to bring into view after fitting when the drawing is wider than the screen. */
   focusX?: number;
+  /** Drawing y to bring into view (with focusX) after fitting. */
+  focusY?: number;
+  /** Smallest zoom the automatic fit may pick on any screen. */
+  minFit?: number;
   className?: string;
   toolbar: React.ReactNode;
   /** Rendered over the view, unscaled (side panel, toasts). */
@@ -20,13 +24,15 @@ type Props = {
 };
 
 /** Toolbar + scrollable, zoomable drawing area shared by the alternative views. */
-export default function ZoomCanvas({ width, height, fitKey, minFitPhone = 0.45, focusX, className, toolbar, overlay, children }: Props) {
+export default function ZoomCanvas({ width, height, fitKey, minFitPhone = 0.45, focusX, focusY, minFit = MIN_ZOOM, className, toolbar, overlay, children }: Props) {
   const [zoom, setZoom] = useState(0.9);
   const scrollRef = useRef<HTMLDivElement>(null);
   const widthRef = useRef(width);
   widthRef.current = width;
   const focusRef = useRef(focusX);
   focusRef.current = focusX;
+  const focusYRef = useRef(focusY);
+  focusYRef.current = focusY;
 
   const fit = useCallback(() => {
     const el = scrollRef.current;
@@ -34,13 +40,16 @@ export default function ZoomCanvas({ width, height, fitKey, minFitPhone = 0.45, 
     const avail = el.clientWidth - 16;
     let z = Math.min(1, avail / widthRef.current);
     if (el.clientWidth < 640) z = Math.max(z, minFitPhone);
+    else z = Math.max(z, minFit);
     const zoomed = Math.max(MIN_ZOOM, Math.round(z * 100) / 100);
     setZoom(zoomed);
     const fx = focusRef.current;
+    const fy = focusYRef.current;
     const left = fx === undefined ? 0 : Math.max(0, fx * zoomed - el.clientWidth / 2);
+    const top = fy === undefined ? 0 : Math.max(0, fy * zoomed - el.clientHeight / 3);
     // Scroll after React has resized the drawing to the new zoom.
-    requestAnimationFrame(() => el.scrollTo({ left, top: 0 }));
-  }, [minFitPhone]);
+    requestAnimationFrame(() => el.scrollTo({ left, top }));
+  }, [minFitPhone, minFit]);
 
   const ready = width > 0;
   useLayoutEffect(() => {
