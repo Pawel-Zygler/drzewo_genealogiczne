@@ -60,6 +60,19 @@ npm run build:artifact   # tworzy artifact/drzewo.html
 
 W tym trybie dane są w bazie artefaktu (`people/{id}`, `photos/{id}`, `history/*`). Edytować mogą osoby, którym udostępniono artefakt z uprawnieniem do edycji (każdy musi mieć konto Claude). Strona sama nie wypełnia pustej bazy: dane startowe wgrywa Claude.
 
+## Zasady z naprawionych błędów
+
+Każdy znaleziony błąd zamienia się w zasadę zapisaną tutaj i w test Playwright, który pilnuje, żeby błąd nie wrócił. Przy naprawie kolejnego błędu dopisz nowy punkt z odnośnikiem do testu (`e2e/…`). Testy z numerem zasady są w `e2e/zasady.spec.ts`, pozostałe w plikach podanych niżej.
+
+1. **Wyszukiwarka przy dodawaniu krewnego znajduje osoby po nazwisku rodziny**, także zapisane samym imieniem (np. „Marian” znajdzie się po wpisaniu „Wiewióra”, bo nazwisko dziedziczy po ojcu), bez polskich znaków i po imieniu z nazwiskiem. Osób, których nie można podpiąć, nie chowa: pokazuje je wyszarzone z powodem. Test: `e2e/wyszukiwanie-krewnego.spec.ts`, `e2e/krewni.spec.ts` („jedno pole do dodawania krewnego”). (PR 28)
+2. **Widoki otwierają się na „Ty”**, rozpoznanym po identyfikatorze, a nie po dopisku „(Ty)” w nazwie. Rodowód otwiera się na dziecku „Ty”, gdy „Ty” nie ma wpisanych rodziców. Test: `e2e/zasady.spec.ts` (zasada 2), `e2e/nawigacja.spec.ts`. (PR 27)
+3. **Lista miejsc na Mapie nie oznacza miejsc jako „brak na mapie”** po ponownym wczytaniu drzewa; „brak na mapie” jest tylko przy miejscu bez współrzędnych. Test: `e2e/zasady.spec.ts` (zasada 3), `e2e/mapa.spec.ts`. (PR 27)
+4. **W widoku całego drzewa każda osoba jest dokładnie raz**, także rodzic kogoś, kto wżenił się w rodzinę (wcześniej dublowała się cała gałąź). Test: `e2e/zasady.spec.ts` (zasada 4), `src/data/layout.test.ts`.
+5. **Na telefonie nic nie wystaje w bok** w żadnym widoku: nagłówek i paski narzędzi zawijają się zamiast rozpychać ekran. Test: `e2e/zasady.spec.ts` (zasada 5).
+6. **„Dodaj osobę” nie nachodzi na filtry** i żaden przycisk paska narzędzi nie jest ucięty, na komputerze i telefonie. Test: `e2e/pasek.spec.ts`.
+7. **Osoba połączona z kimś, kto wżenił się w rodzinę, pojawia się w Drzewie** pod tym rodzicem, także na telefonie; przycisk zamknięcia panelu ma co najmniej 44 px. Test: `e2e/tablica.spec.ts`.
+8. **Dziecko dopisane do złej rodziny można całkiem odłączyć**, a lista osób do podpięcia nie pozwala wybrać niemożliwego połączenia (przy pustym polu ich nie ma, po wpisaniu są wyszarzone z powodem). Test: `e2e/kombinacje.spec.ts`.
+
 ## Testy
 
 ```
