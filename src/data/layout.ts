@@ -111,6 +111,14 @@ export function layoutAll(people: Person[]): LayoutResult[] {
     g.members = [...left.reverse(), hub, ...right];
   });
 
+  const genderOf = (id: string) => byId.get(id)!.gender;
+  /** Man on the left, wife on the right (only for a plain couple; several partners keep the hub order). */
+  const orderCouple = (g: Group) => {
+    if (g.members.length !== 2) return;
+    const [a, b] = g.members;
+    if (String(genderOf(a)) === 'female' && String(genderOf(b)) === 'male') g.members.reverse();
+  };
+
   const parentGroups = (g: Group) => {
     const out: Group[] = [];
     g.members.forEach(m => parentsOf(m).forEach(p => {
@@ -219,9 +227,9 @@ export function layoutAll(people: Person[]): LayoutResult[] {
   /** Group with all its descendants below it, plus in-law ancestors above. */
   const layoutGroup = (g: Group, blood: Set<string>): Block => {
     placed.add(g);
-    // Members born into this branch stand on the left, partners who married in
-    // on the right, so in-law parents can sit above them without crossing lines.
-    if (g.members.length === 2 && !blood.has(g.members[0]) && blood.has(g.members[1])) g.members.reverse();
+    // In a couple the man stands on the left and his wife on the right, also
+    // when she is the one born into this branch: the family line runs through men.
+    orderCouple(g);
 
     const acc: Block = { x: new Map() };
     const kids = childrenOfGroup(g);
@@ -257,6 +265,7 @@ export function layoutAll(people: Person[]): LayoutResult[] {
    *  with their other children's families to the right. */
   const attachAbove = (acc: Block, pg: Group, child: string) => {
     placed.add(pg);
+    orderCouple(pg);
     const kids = childrenOfGroup(pg);
     const kidSet = new Set(kids);
     kids.forEach(c => {
@@ -335,7 +344,8 @@ export function layoutAll(people: Person[]): LayoutResult[] {
       const py = cy(parents[0]);
       const by = py + 1;
       const xs = kids.map(cx);
-      connectors.push([ax, py, ax, by]);
+      // A single parent's line starts under their caption (py + 0.5), not through it.
+      connectors.push([ax, parents.length > 1 ? py : py + 0.5, ax, by]);
       const lo = Math.min(ax, ...xs);
       const hi = Math.max(ax, ...xs);
       if (hi > lo) connectors.push([lo, by, hi, by]);
