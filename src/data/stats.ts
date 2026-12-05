@@ -96,3 +96,14 @@ export function plural(n: number, one: string, few: string, many: string): strin
   if (d >= 2 && d <= 4 && (t < 12 || t > 14)) return few;
   return many;
 }
+
+/** How far back the family chronicle goes, for the header: "Kronika od 1786 r. · 10 pokoleń". Null for an empty tree. */
+export function chronicleReach(s: TreeStats): { text: string; title: string } | null {
+  if (!s.people || !s.generations) return null;
+  const gens = `${s.generations} ${plural(s.generations, 'pokolenie', 'pokolenia', 'pokoleń')}`;
+  const text = s.oldest ? `Kronika od ${s.oldest.year} r. · ${gens}` : `Kronika: ${gens}`;
+  const parts: string[] = [];
+  if (s.ancestors.length) parts.push(`Najstarsi przodkowie: ${joinPl(s.ancestors.map(p => p.label))}`);
+  if (s.oldest) parts.push(`najwcześniejsza data: ${s.oldest.person.label}, ur. ${s.oldest.year}`);
+  return { text, title: parts.join('; ') + '.' };
+}
