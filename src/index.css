@@ -394,8 +394,6 @@ body {
 .alt-toolbar .alt-seg button:last-child { border-radius: 0 6px 6px 0; }
 .alt-toolbar .alt-seg button.on { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; font-weight: 600; position: relative; }
 .alt-toolbar .alt-add { border-color: #16a34a; background: #f0fdf4; color: #166534; font-weight: 600; }
-.alt-zoom { margin-left: auto; display: flex; gap: 5px; align-items: center; }
-.alt-zoom span { min-width: 42px; text-align: center; }
 .alt-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; }
 
 /* ---------- Version 2: chalkboard ---------- */
@@ -551,7 +549,6 @@ body {
 @media (max-width: 640px) {
   .alt-toolbar { padding: 8px 10px; gap: 6px 8px; font-size: 12px; }
   .alt-field select { max-width: 70vw; }
-  .alt-zoom { margin-left: 0; }
 }
 
 /* ---------- Linen palette (from "Wokół osoby") and version 4 ---------- */
@@ -1181,21 +1178,6 @@ body {
   .app-container .alt-toolbar > button,
   .app-container .alt-toolbar .ff-add { flex: none; padding: 6px 10px; }
   .app-container .store-badge { font-size: 12px; flex: none; }
-  .app-container .alt-zoom {
-    position: absolute;
-    right: 12px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    flex-direction: column;
-    gap: 6px;
-    z-index: 6;
-  }
-  .app-container .alt-zoom span { display: none; }
-  .app-container .alt-zoom button {
-    width: 40px; height: 40px; padding: 0; font-size: 20px; border-radius: 50%;
-    box-shadow: 0 1px 4px rgba(30, 41, 64, 0.18);
-  }
-  .app-container .alt-zoom button:last-child { font-size: 0; }
-  .app-container .alt-zoom button:last-child::before { content: '⤢'; font-size: 18px; }
 
   /* Classic view: the family buttons and "Dodaj osobę" wrap together, so none is cut off or covered. */
   .app-container .classic .alt-toolbar { flex-wrap: wrap; }
@@ -1208,7 +1190,6 @@ body {
   .ff-search { flex: 1 1 auto; min-width: 0; }
 }
 @media (max-width: 640px) {
-  .app-container .alt-zoom button:nth-of-type(2) { order: -1; }
   .app-container .classic .alt-seg { min-width: 0; }
 }
 @media (max-width: 640px) {
@@ -1694,3 +1675,67 @@ path.fan-cell.void { fill: none; stroke: var(--rule); stroke-dasharray: 3 5; str
 .app-container .wedding-row { display: flex; flex-direction: column; gap: 8px; }
 .app-container .wedding-row + .wedding-row { border-top: 1px dashed var(--rule); padding-top: 10px; }
 .person-panel .rel-list .wedding-add { font-size: 13px; white-space: nowrap; margin-left: auto; }
+
+/* ---------- Zoom: bottom-left corner of the tree ----------
+   The person panel opens on the right (desktop) or from the bottom (phone),
+   so the zoom sits on the left, where the panel never reaches. One quiet
+   paper capsule: + on top, the percentage, − below, then "fit to screen". */
+.alt-zoom {
+  position: absolute;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  background: var(--paper, #fff);
+  border: 1px solid var(--rule, #cbd5e1);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px -8px rgba(30, 41, 64, 0.35);
+}
+.alt-zoom button,
+.app-container .alt-zoom button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink, #1e2940);
+  cursor: pointer;
+}
+.alt-zoom button .icon { width: 24px; height: 24px; }
+.alt-zoom button:hover { background: var(--linen, #f1f5f9); }
+.alt-zoom button:active { background: var(--rule, #e2e8f0); }
+.alt-zoom button:focus-visible { outline: 2px solid var(--ink, #1e2940); outline-offset: -2px; }
+.alt-zoom span {
+  font-family: var(--sans, inherit);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #64748b);
+  line-height: 1;
+  padding: 2px 0;
+}
+.alt-zoom .alt-zoom-fit { margin-top: 4px; position: relative; }
+.alt-zoom .alt-zoom-fit::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 10px;
+  right: 10px;
+  border-top: 1px solid var(--rule, #e2e8f0);
+}
+.alt-zoom .alt-zoom-fit .icon { width: 20px; height: 20px; }
+
+@media (max-width: 640px) {
+  /* Phone: one row in the corner, under the thumb, covering less of the tree. */
+  .alt-zoom { flex-direction: row; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .alt-zoom span { min-width: 40px; text-align: center; padding: 0 2px; }
+  .alt-zoom .alt-zoom-fit { margin: 0 0 0 4px; }
+  .alt-zoom .alt-zoom-fit::before { top: 10px; bottom: 10px; left: -3px; right: auto; border-top: none; border-left: 1px solid var(--rule, #e2e8f0); }
+  /* The person sheet takes the lower part of the screen: the zoom rides just above it. */
+  .alt-view:has(.person-panel) .alt-zoom { bottom: calc(75% + 8px); }
+}
