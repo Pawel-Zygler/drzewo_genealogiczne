@@ -1,5 +1,18 @@
 # Drzewo Genealogiczne
 
+## 👉 [Otwórz drzewo rodziny](https://drzewo-genealogiczne.zygler-pawel.workers.dev)
+
+To jest drzewo genealogiczne naszej rodziny: zdjęcia, imiona, daty i historie bliskich w jednym miejscu. Wystarczy otworzyć link powyżej, na komputerze albo w telefonie. Nie trzeba niczego instalować ani zakładać konta.
+
+Kliknij w zdjęcie osoby, żeby zobaczyć jej dane. W okienku, które się pokaże, możesz coś poprawić, dodać zdjęcie albo dopisać krewnego. Zmiany od razu widzi cała rodzina, a co noc zapisuje się kopia drzewa, więc niczego nie da się przypadkiem zepsuć na zawsze.
+
+---
+
+Wszystko poniżej jest dla osób, które zajmują się stroną od strony technicznej. Kliknij nagłówek, żeby go rozwinąć.
+
+<details>
+<summary><b>O projekcie i wdrożeniach</b></summary>
+
 [![Deploy static content to Pages](https://github.com/Pawel-Zygler/drzewo_genealogiczne/actions/workflows/deploy.yml/badge.svg)](https://github.com/Pawel-Zygler/drzewo_genealogiczne/actions/workflows/deploy.yml)
 
 👉 **[Drzewo na Cloudflare: wspólna wersja, którą edytuje cała rodzina](https://drzewo-genealogiczne.zygler-pawel.workers.dev)**
@@ -9,6 +22,11 @@ Zmiany zapisane tam widzą wszyscy. Starsza [wersja na GitHub Pages](https://Paw
 Projekt dotyczący mojej rodziny.
 
 **Uwaga do wdrożeń:** Każdy push (zapis do repozytorium) na główną gałąź automatycznie aktualizuje obie wersje: Cloudflare (Workers Builds) i GitHub Pages.
+
+</details>
+
+<details>
+<summary><b>Edycja drzewa przez link</b></summary>
 
 ## Edycja drzewa przez link
 
@@ -38,6 +56,11 @@ Te klucze Firebase nie są tajne (trafiają do przeglądarki każdego odwiedzaj�
 
 Lokalnie: utwórz plik `.env.local` z linią `VITE_FIREBASE_CONFIG={"apiKey":"...","projectId":"...",...}` i uruchom `npm run dev`.
 
+</details>
+
+<details>
+<summary><b>Publiczna wersja na Cloudflare (Worker + D1)</b></summary>
+
 ## Publiczna wersja na Cloudflare (Worker + D1)
 
 Drzewo działa też jako Cloudflare Worker: strona jest publiczna, a dane trzyma wspólna baza D1, więc wszyscy edytują to samo drzewo (zmiany innych osób pojawiają się w ciągu kilku sekund). Przy pierwszym uruchomieniu baza wypełnia się 47 osobami i zdjęciami przeniesionymi z artefaktu Claude ([`worker/seed.json`](worker/seed.json)); później ten plik nie nadpisuje zmian.
@@ -50,6 +73,11 @@ Opcjonalny **kod rodziny**: jeśli w Cloudflare ustawisz sekret Workera `EDIT_KE
 
 Lokalnie: `npm run dev:cloudflare` (strona i API na <http://localhost:8787>, lokalna baza D1 w `.wrangler/`).
 
+</details>
+
+<details>
+<summary><b>Wersja jako artefakt Claude</b></summary>
+
 ## Wersja jako artefakt Claude
 
 To samo drzewo można opublikować jako artefakt Claude (strona na claude.ai z własną wspólną bazą danych, bez Firebase):
@@ -59,6 +87,11 @@ npm run build:artifact   # tworzy artifact/drzewo.html
 ```
 
 W tym trybie dane są w bazie artefaktu (`people/{id}`, `photos/{id}`, `history/*`). Edytować mogą osoby, którym udostępniono artefakt z uprawnieniem do edycji (każdy musi mieć konto Claude). Strona sama nie wypełnia pustej bazy: dane startowe wgrywa Claude.
+
+</details>
+
+<details>
+<summary><b>Zasady z naprawionych błędów</b></summary>
 
 ## Zasady z naprawionych błędów
 
@@ -79,6 +112,11 @@ Każdy znaleziony błąd zamienia się w zasadę zapisaną tutaj i w test Playwr
 13. **W widoku „Całość” linie omijają podpisy pod osobami.** Rząd robi się wyższy, gdy pod kimś jest długi opis, a linia do dzieci biegnie zawsze pod najniższym podpisem rzędu; linia od samotnego rodzica zaczyna się pod jego podpisem, a nie przechodzi przez niego (wcześniej linie przecinały np. „Prababcia, matka Franka i Leona” i „Dziadek Franek, 3 razy żonaty”). Test: `e2e/zasady.spec.ts` (zasada 13).
 14. **Mężczyzna stoi po lewej, a żona po prawej we wszystkich widokach**, nie tylko w „Całości”: w „Rodami” (także gdy to kobieta jest z rodu, a mąż wżenił się w rodzinę; ród nazywa się „Jan … i Jadwiga …”), w „Całości” z filtrem osoby („Paweł i dzieci”, „Rodzina Gosi”, „Dziadek Franek”, które teraz używają tego samego układu co „Wszystkie rodziny”) i w rzędzie rodziców w „Wokół osoby”. Rodowód i wachlarz już wcześniej stawiały ojca na górze i po lewej. Test: `e2e/zasady.spec.ts` (zasada 14).
 
+</details>
+
+<details>
+<summary><b>Testy</b></summary>
+
 ## Testy
 
 ```
@@ -94,3 +132,5 @@ Piramida testów:
 - **End-to-end** (`e2e/`): prawdziwa przeglądarka klika w widoku 4: zdjęcia (dodanie, zmiana, usunięcie), edycja i zapis profilu, dodanie osoby, dodanie i odłączenie krewnego każdego rodzaju, usunięcie osoby, nawigacja i wyszukiwarka. Każdy test startuje z własnym, małym drzewem w pamięci przeglądarki.
 
 Przy pierwszym uruchomieniu poza chmurą może być potrzebne `npx playwright install chromium`. Testy uruchamiają się też automatycznie na GitHubie przy każdym pull requeście (`.github/workflows/test.yml`).
+
+</details>
