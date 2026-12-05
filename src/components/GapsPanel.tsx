@@ -11,7 +11,9 @@ export function GapsButton({ store, open, onToggle }: { store: TreeStore; open: 
   if (!nodes || store.readOnly) return null;
   return (
     <button className={`gaps-button${open ? ' on' : ''}`} aria-pressed={open} aria-controls="gaps-panel" onClick={onToggle}>
-      Do uzupełnienia{count > 0 && <span className="gaps-count">{count}</span>}
+      <span className="gaps-long">Do uzupełnienia</span>
+      <span className="gaps-short" aria-hidden="true">Braki</span>
+      {count > 0 && <span className="gaps-count">{count}</span>}
     </button>
   );
 }

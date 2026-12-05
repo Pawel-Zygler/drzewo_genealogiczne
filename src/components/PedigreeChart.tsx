@@ -1,4 +1,5 @@
 import { maidenLine } from '../data/names';
+import { pickLabel } from '../data/names';
 import { useEffect, useMemo, useState } from 'react';
 import type { TreeStore } from '../data/store';
 import type { Person } from '../data/treeOps';
@@ -56,12 +57,11 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
 
   const toolbar = (
     <>
-      <p className="row-hint">Wybierz osobę i pokolenia albo dodaj osobę</p>
       <label className="alt-field">
         <span>Osoba:</span>
         <select value={activeRoot || ''} onChange={e => setRootId(e.target.value)}>
           {people.map(p => (
-            <option key={p.id} value={p.id}>{p.label}</option>
+            <option key={p.id} value={p.id}>{pickLabel(p, nodes || [])}</option>
           ))}
         </select>
       </label>
@@ -173,7 +173,7 @@ export default function PedigreeChart({ store }: { store: TreeStore }) {
         </div>
       ))}
       <svg width={width} height={height} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-        <path d={lines.join(' ')} fill="none" stroke="var(--thread)" strokeWidth="2" strokeDasharray="7 6" strokeLinecap="round" />
+        <path d={lines.join(' ')} fill="none" stroke="var(--line)" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       {[...rows.keys()].map(renderBox)}
       {rootInfo}

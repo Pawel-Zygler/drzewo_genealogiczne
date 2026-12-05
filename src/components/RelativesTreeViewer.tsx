@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useLayoutEffect, useCallback, useEffect } from 'react';
+import { useState, useMemo, useRef, useLayoutEffect, useCallback, useEffect, type ReactNode } from 'react';
 import calcTree from 'relatives-tree';
 import type { Person } from '../data/treeOps';
 import type { Photos, TreeStore } from '../data/store';
@@ -22,7 +22,7 @@ const MAX_ROW_WIDTH = 2400;
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 1.5;
 
-export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
+export default function RelativesTreeViewer({ store, layoutSwitch }: { store: TreeStore; layoutSwitch?: ReactNode }) {
   const [rootId, setRootId] = useState<string>('all');
   const [zoom, setZoom] = useState<number>(0.9);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -148,7 +148,7 @@ export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
     <div className="alt-view classic">
       {/* Toolbar: sits above the scroll area so it never covers the tree and wraps on narrow screens */}
       <div className="alt-toolbar">
-        <p className="row-hint">Wybierz rodzinę albo dodaj osobę</p>
+        {layoutSwitch}
         <span className="alt-field">
           <span>Pokaż:</span>
           <span className="alt-seg">
@@ -201,9 +201,8 @@ export default function RelativesTreeViewer({ store }: { store: TreeStore }) {
                         y1={y1 * HALF_H}
                         x2={x2 * HALF_W}
                         y2={y2 * HALF_H}
-                        stroke="var(--thread)"
-                        strokeWidth="2"
-                        strokeDasharray="7 6"
+                        stroke="var(--line)"
+                        strokeWidth="1.6"
                         strokeLinecap="round"
                       />
                     ))}

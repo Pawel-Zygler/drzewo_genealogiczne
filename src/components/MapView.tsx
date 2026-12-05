@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { pickLabel } from '../data/names';
 import type { TreeStore } from '../data/store';
 import { useTree } from '../data/useTree';
 import { TOWNS, distanceKm, fold, hasPoint, hasRoute, project, routeOf } from '../data/places';
@@ -243,12 +244,11 @@ export default function MapView({ store }: { store: TreeStore }) {
   return (
     <div className="alt-view map-view">
       <div className="alt-toolbar">
-        <p className="row-hint">Wybierz osobę i obejrzyj jej drogę</p>
         <label className="alt-field">
           <span>Osoba:</span>
           <select value={person?.id || ''} onChange={e => setPersonId(e.target.value)} aria-label="Osoba">
             {people.map(p => (
-              <option key={p.id} value={p.id}>{p.label}{hasRoute(p) ? '' : ' (brak miejsc)'}</option>
+              <option key={p.id} value={p.id}>{pickLabel(p, nodes || [])}{hasRoute(p) ? '' : ' (brak miejsc)'}</option>
             ))}
           </select>
         </label>

@@ -82,7 +82,6 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
   return (
     <div className="alt-view ff">
       <div className="alt-toolbar ff-toolbar">
-        <p className="row-hint">Znajdź osobę albo dodaj nową</p>
         {nodes && <Search people={nodes} onPick={id => go(id, 'jump')} />}
         {!store.readOnly && (
           <button className="ff-add" onClick={() => setPanelId(null)}><Icon name="plus" /> Dodaj osobę</button>
@@ -158,6 +157,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
               )}
             </div>
 
+            {!(path && path.length === 0 && !trail.some(id => byId.has(id) && id !== person.id)) && (
             <aside className="ff-aside">
               <h3>Jak jesteśmy spokrewnieni</h3>
               {path === null ? (
@@ -195,6 +195,7 @@ export default function FamilyFocus({ store }: { store: TreeStore }) {
                 </>
               )}
             </aside>
+            )}
           </>
         )}
         {error && <div className="tree-toast" role="alert" onClick={() => setError(null)}>{error}</div>}

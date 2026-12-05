@@ -563,6 +563,7 @@ body {
   --muted: #5f6858;
   --rule: #d2d6c9;
   --thread: #a8232e;
+  --line: #8d9384; /* plain family ties */
   --serif: 'Alegreya', Georgia, serif;
   --sans: 'Alegreya Sans', 'Outfit', sans-serif;
   font-family: var(--sans);
@@ -677,16 +678,15 @@ body {
 }
 .ff-thread path {
   fill: none;
-  stroke: var(--thread);
-  stroke-width: 2;
+  stroke: var(--line);
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 7 6;
-  animation: ff-sew 0.7s ease-out both;
+  animation: ff-sew 0.5s ease-out both;
 }
 @keyframes ff-sew {
-  from { stroke-dashoffset: 39; opacity: 0; }
-  to { stroke-dashoffset: 0; opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .ff-band { position: relative; z-index: 1; }
@@ -1435,3 +1435,88 @@ body {
 .gaps-panel .gaps-undated p { color: var(--muted); margin: 4px 0 8px; font-size: 14px; }
 .gaps-panel .gaps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gaps-panel .gaps-chips button { font-size: 13px; padding: 3px 8px; }
+
+/* ---------- Slim header (audit 2026-12): title, view tabs and actions in one row ---------- */
+.row-hint, .app-container .row-hint { display: none !important; }
+.app-container .header.slim {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'title nav actions';
+  align-items: center;
+  gap: 8px 28px;
+  padding: 12px 24px;
+}
+.app-container .header.slim .header-text { grid-area: title; }
+.app-container .header.slim h1 { font-size: 1.6rem; line-height: 1.1; white-space: nowrap; }
+.app-container .header.slim .header-about { margin: 2px 0 0; font-size: 0.95rem; }
+.app-container .header.slim .version-switch { grid-area: nav; justify-self: start; align-self: center; width: auto; }
+.header-actions { grid-area: actions; display: flex; align-items: center; gap: 10px; justify-self: end; }
+.header-actions .snapshot-picker { width: auto; margin: 0; }
+@media (max-width: 1100px) {
+  .app-container .header.slim { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title actions' 'nav nav'; }
+}
+@media (max-width: 640px) {
+  .app-container .header.slim { padding: 10px 12px 8px; gap: 8px 10px; }
+  .app-container .header.slim h1 { font-size: 1.25rem; }
+  .app-container .header.slim .header-about { display: none; }
+  .app-container .header.slim .version-switch { justify-self: stretch; overflow-x: auto; scrollbar-width: none; }
+  .app-container .header.slim .version-switch button { flex: 1 0 auto; padding: 6px 8px; }
+  .header-actions { gap: 6px; }
+  .header-actions .snapshot-picker > span { display: none; }
+  .header-actions .snapshot-picker select { max-width: 110px; }
+  .gaps-button { padding: 6px 9px; font-size: 14px; }
+}
+/* One frame on the centred person (was a shadow plus a dashed thread inside). */
+.app-container .ff-focus { outline: none; border: 2px solid var(--thread); box-shadow: 0 14px 30px -20px rgba(30, 41, 64, 0.35); }
+.person-panel .panel-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #e9ecdf; border-radius: 6px; padding: 6px 10px; margin: 8px 0; font-size: 14px; }
+.person-panel .unlink-toggle { display: block; margin: 10px 0 4px; color: var(--muted); }
+/* Map on a phone: the person list gets the whole first row (it was cut to "Małg"). */
+@media (max-width: 640px) {
+  .map-view .alt-toolbar .alt-field { flex: 1 0 100%; }
+  .map-view .alt-toolbar .alt-field select { flex: 1; max-width: none; }
+}
+.header-menu { position: relative; }
+.header-menu summary {
+  list-style: none;
+  cursor: pointer;
+  font: 500 15px var(--sans);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: var(--paper);
+}
+.header-menu summary::-webkit-details-marker { display: none; }
+.header-menu summary::after { content: ' ▾'; color: var(--muted); }
+.header-menu[open] summary { border-color: var(--ink); }
+.header-menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 70;
+  width: 280px;
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px -16px rgba(30, 41, 64, 0.4);
+}
+.header-menu .snapshot-picker { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; margin: 0; }
+.header-menu .snapshot-picker select { max-width: none !important; width: 100%; }
+.header-menu-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+.header-menu .snapshot-picker > span { display: block !important; font-size: 14px; }
+@media (max-width: 640px) {
+  .header-menu summary, .gaps-button { padding: 6px 9px; font-size: 14px; }
+  .app-container .header.slim .header-text { min-width: 0; }
+  .app-container .header.slim h1 { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.gaps-short { display: none; }
+@media (max-width: 640px) {
+  .gaps-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .gaps-short { display: inline; }
+}
+@media (max-width: 640px) {
+  .chalk .alt-toolbar .alt-field { flex: 1 1 0; min-width: 0; }
+  .chalk .alt-toolbar .alt-field > span { display: none; }
+  .chalk .alt-toolbar .alt-field select { width: 100%; max-width: 100%; min-width: 0; }
+}
