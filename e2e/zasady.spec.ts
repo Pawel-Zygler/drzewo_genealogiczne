@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { seed, type SeedPerson } from './helpers';
+import { KOWALSCY, seed, type SeedPerson } from './helpers';
 
 // Rules that came from bugs found earlier (see "Zasady" in README.md).
 // Each test names its rule number from the README.
@@ -255,4 +255,42 @@ test.describe('zasada 14: mężczyzna stoi po lewej, żona po prawej we wszystki
     await expect(parents.first()).toHaveAccessibleName(/Jacek Kujawski/);
     await expect(parents.nth(1)).toHaveAccessibleName(/Hanna Wiewióra/);
   });
+});
+
+test.describe('zasada 15: panel osoby nie zasłania przycisków powiększenia', () => {
+  for (const v of [{ id: 1, name: 'Całość' }, { id: 2, name: 'Rodami' }]) {
+    test(`${v.name}: po kliknięciu osoby +, − i „Dopasuj” są widoczne w lewym dolnym rogu`, async ({ page }) => {
+      await seed(page, KOWALSCY);
+      await page.goto(`?widok=${v.id}`);
+      await page.locator('.alt-scroll').getByText('Ola Kowalska').first().click();
+      await expect(page.locator('.person-panel')).toBeVisible();
+
+      const zoom = page.getByRole('group', { name: 'Powiększenie drzewa' });
+      for (const name of ['Powiększ', 'Pomniejsz', 'Dopasuj do ekranu']) {
+        const button = zoom.getByRole('button', { name });
+        const box = (await button.boundingBox())!;
+        // Big enough to hit with a finger.
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        // Nothing (the panel above all) lies on top of the button.
+        const onTop = await button.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        });
+        expect(onTop, `${name} zasłonięty`).toBe(true);
+      }
+
+      // At the left edge of the screen (the panel opens on the right or from the bottom), below the toolbar.
+      const box = (await zoom.boundingBox())!;
+      expect(box.x).toBeLessThan(24);
+      const toolbar = (await page.locator('.alt-toolbar').boundingBox())!;
+      expect(box.y).toBeGreaterThan(toolbar.y + toolbar.height);
+
+      // And they still work while the panel is open.
+      const level = zoom.locator('span');
+      const before = await level.textContent();
+      await zoom.getByRole('button', { name: 'Powiększ' }).click();
+      await expect(level).not.toHaveText(before!);
+    });
+  }
 });

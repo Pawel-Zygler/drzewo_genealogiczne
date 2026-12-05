@@ -1,3 +1,4 @@
+import ZoomControls from './ZoomControls';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const MIN_ZOOM = 0.2;
@@ -66,12 +67,6 @@ export default function ZoomCanvas({ width, height, fitKey, minFitPhone = 0.45, 
     <div className={`alt-view ${className || ''}`}>
       <div className="alt-toolbar">
         {toolbar}
-        <div className="alt-zoom">
-          <button onClick={() => step(-0.1)} aria-label="Pomniejsz">−</button>
-          <span>{Math.round(zoom * 100)}%</span>
-          <button onClick={() => step(0.1)} aria-label="Powiększ">+</button>
-          <button onClick={fit}>Dopasuj</button>
-        </div>
       </div>
       <div ref={scrollRef} className="alt-scroll">
         <div style={{ width: width * zoom, height: height * zoom, position: 'relative' }}>
@@ -80,6 +75,7 @@ export default function ZoomCanvas({ width, height, fitKey, minFitPhone = 0.45, 
           </div>
         </div>
       </div>
+      <ZoomControls zoom={zoom} onZoomIn={() => step(0.1)} onZoomOut={() => step(-0.1)} onFit={fit} />
       {overlay}
     </div>
   );

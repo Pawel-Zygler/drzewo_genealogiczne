@@ -5,6 +5,7 @@ import type { Photos, TreeStore } from '../data/store';
 import { layoutAll } from '../data/layout';
 import PersonNode, { PORTRAIT } from './PersonNode';
 import PersonPanel from './PersonPanel';
+import ZoomControls from './ZoomControls';
 import StoreBadge from './StoreBadge';
 import Icon from './Icon';
 
@@ -208,12 +209,6 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
         </span>
         {!store.readOnly && <button className="alt-add" onClick={() => setSelectedId(null)}><Icon name="plus" /> Dodaj osobę</button>}
         <StoreBadge store={store} />
-        <div className="alt-zoom">
-          <button onClick={() => setZoom(z => Math.max(MIN_ZOOM, Math.round((z - 0.1) * 100) / 100))} aria-label="Pomniejsz">−</button>
-          <span>{Math.round(zoom * 100)}%</span>
-          <button onClick={() => setZoom(z => Math.min(MAX_ZOOM, Math.round((z + 0.1) * 100) / 100))} aria-label="Powiększ">+</button>
-          <button onClick={fitToScreen}>Dopasuj</button>
-        </div>
       </div>
 
       {/* Scrollable canvas */}
@@ -305,6 +300,12 @@ export default function RelativesTreeViewer({ store, layoutSwitch }: { store: Tr
           )}
         </div>
       )}
+      <ZoomControls
+        zoom={zoom}
+        onZoomIn={() => setZoom(z => Math.min(MAX_ZOOM, Math.round((z + 0.1) * 100) / 100))}
+        onZoomOut={() => setZoom(z => Math.max(MIN_ZOOM, Math.round((z - 0.1) * 100) / 100))}
+        onFit={fitToScreen}
+      />
       {error && <div className="tree-toast" role="alert" onClick={() => setError(null)}>{error}</div>}
 
       {selectedId !== undefined && allNodes && (
