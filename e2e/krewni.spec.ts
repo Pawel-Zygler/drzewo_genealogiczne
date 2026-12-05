@@ -98,7 +98,7 @@ test.describe('jedno pole do dodawania krewnego', () => {
     const v = await openZenon(page, family);
     await v.panel.getByRole('button', { name: 'Dodaj rodzeństwo', exact: true }).click();
     await v.panel.getByRole('combobox', { name: 'Imię' }).fill('sasiad');
-    await expect(v.panel.getByRole('listbox', { name: 'Osoby już w drzewie' }).getByRole('option')).toHaveText(['Marta Sama (Sąsiadka)']);
+    await expect(v.panel.getByRole('listbox', { name: 'Osoby już w drzewie' }).getByRole('option')).toHaveText(['Marta Sama (Sąsiadka)', /Dodaj nową osobę: sasiad/]);
     await expect(v.panel.getByRole('button', { name: 'Dodaj', exact: true })).toBeVisible();
   });
 

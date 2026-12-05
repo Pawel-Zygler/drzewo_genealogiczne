@@ -58,3 +58,44 @@ export function searchRelatives(nodes: Person[], personId: string, kind: RelKind
   );
   return hits.map(x => x.hit);
 }
+
+/** Polish first names ending in "-a" are almost always women's; the few exceptions are men's. */
+const MALE_A = new Set(['kuba', 'barnaba', 'bonawentura', 'kosma', 'jarema', 'boryna', 'sasza', 'misza', 'kostia', 'nikita']);
+export function guessGender(firstName: string): 'male' | 'female' {
+  const w = fold(firstName.trim().split(/\s+/)[0] || '');
+  return w.endsWith('a') && !MALE_A.has(w) ? 'female' : 'male';
+}
+
+export interface QuickPerson {
+  label: string;
+  firstName: string;
+  lastName: string;
+  gender: 'male' | 'female';
+}
+
+/**
+ * The new person offered when nobody in the tree matches what was typed, like the quick
+ * "add child / add spouse" of MyHeritage or FamilySearch: name and surname now, details later.
+ * One word is a first name and gets the suggested family surname; with more words the last one is the surname.
+ */
+export function quickPerson(query: string, suggested: string, kind: RelKind, person: Pick<Person, 'gender'>): QuickPerson | null {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+  // Only the family surname typed (a search, not a name): nothing to add yet.
+  if (words.length === 1 && suggested.trim() && fold(words[0]) === fold(suggested.trim())) return null;
+  const firstName = words.length > 1 ? words.slice(0, -1).join(' ') : words[0];
+  const lastName = words.length > 1 ? words[words.length - 1] : suggested.trim();
+  const gender =
+    kind === 'spouse' && (person.gender === 'male' || person.gender === 'female')
+      ? person.gender === 'male' ? 'female' : 'male'
+      : guessGender(firstName);
+  return { label: [firstName, lastName].filter(Boolean).join(' '), firstName, lastName, gender };
+}
+
+const WORD: Record<RelKind, { male: string; female: string }> = {
+  parent: { male: 'ojciec', female: 'matka' },
+  spouse: { male: 'mąż', female: 'żona' },
+  child: { male: 'syn', female: 'córka' },
+  sibling: { male: 'brat', female: 'siostra' },
+};
+export const relationWord = (kind: RelKind, gender: 'male' | 'female') => WORD[kind][gender];

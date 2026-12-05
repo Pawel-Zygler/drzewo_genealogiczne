@@ -1133,6 +1133,9 @@ body {
 .combo-list .combo-surname { color: var(--muted, #64748b); }
 .combo-list li.blocked { cursor: default; color: var(--muted, #64748b); }
 .combo-list .combo-why { display: block; font-size: 12px; font-style: italic; }
+.combo-list li.combo-new { border-top: 1px dashed var(--rule, #cbd5e1); margin-top: 2px; padding-top: 9px; }
+.combo-list li.combo-new:first-child { border-top: 0; margin-top: 0; padding-top: 7px; }
+.combo-list li.combo-new .icon { color: var(--thread, #a8232e); vertical-align: -2px; }
 .combo-note { margin: 0; font-size: 14px; color: var(--muted, #64748b); }
 .combo-note strong { color: var(--ink, #0f172a); }
 

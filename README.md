@@ -72,6 +72,7 @@ Każdy znaleziony błąd zamienia się w zasadę zapisaną tutaj i w test Playwr
 6. **„Dodaj osobę” nie nachodzi na filtry** i żaden przycisk paska narzędzi nie jest ucięty, na komputerze i telefonie. Test: `e2e/pasek.spec.ts`.
 7. **Osoba połączona z kimś, kto wżenił się w rodzinę, pojawia się w Drzewie** pod tym rodzicem, także na telefonie; przycisk zamknięcia panelu ma co najmniej 44 px. Test: `e2e/tablica.spec.ts`.
 8. **Dziecko dopisane do złej rodziny można całkiem odłączyć**, a lista osób do podpięcia nie pozwala wybrać niemożliwego połączenia (przy pustym polu ich nie ma, po wpisaniu są wyszarzone z powodem). Test: `e2e/kombinacje.spec.ts`.
+9. **Kogo nie ma w wyszukiwarce, można dodać jednym kliknięciem.** Przy dodawaniu krewnego lista zawsze kończy się opcją „Dodaj nową osobę: Imię Nazwisko” (samo imię dostaje nazwisko rodziny, płeć jest zgadywana z imienia, małżonek dostaje przeciwną). Osoba od razu powstaje i jest podpięta, szczegóły uzupełnia się później, jak w MyHeritage czy FamilySearch. Osoby o podobnym imieniu są wyżej na liście, żeby nie dodać kogoś drugi raz. Test: `e2e/wyszukiwanie-krewnego.spec.ts` (zasada 9).
 
 ## Testy
 
