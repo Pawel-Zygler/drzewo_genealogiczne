@@ -262,7 +262,7 @@ export default function PersonPanel({ personId, nodes, photos, store, onSelect, 
                         <button className="rel-person" onClick={() => onSelect(other.id)}>
                           <img src={photos[other.id] || avatarUrl(other)} alt="" />
                           <span>
-                            {other.label}
+                            <span className="rel-name">{other.label}</span>
                             {g.key === 'spouses' && weddingText(marriageOf(person, other.id)) && (
                               <small className="wedding-line">{weddingText(marriageOf(person, other.id))}</small>
                             )}
