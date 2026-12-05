@@ -5,6 +5,7 @@ import PedigreeChart from './components/PedigreeChart';
 import FamilyFocus from './components/FamilyFocus';
 import SnapshotPicker, { dayLabel } from './components/SnapshotPicker';
 import TreeHeader from './components/TreeHeader';
+import GapsPanel, { GapsButton } from './components/GapsPanel';
 
 // The map brings its own country outlines, so it loads only when opened.
 const MapView = lazy(() => import('./components/MapView'));
@@ -40,6 +41,7 @@ function App() {
   const [snapshotDay, setSnapshotDay] = useState<string | null>(null);
   const [snapshotStore, setSnapshotStore] = useState<TreeStore | null>(null);
   const cloudflare = import.meta.env.MODE === 'cloudflare';
+  const [gapsOpen, setGapsOpen] = useState(false);
 
   useEffect(() => {
     if (!snapshotDay) return setSnapshotStore(null);
@@ -100,7 +102,9 @@ function App() {
           ))}
         </nav>
         {cloudflare && <SnapshotPicker value={snapshotDay} onChange={setSnapshotDay} />}
+        {store && !snapshotDay && <GapsButton store={store} open={gapsOpen} onToggle={() => setGapsOpen(o => !o)} />}
       </header>
+      {gapsOpen && store && !snapshotDay && <GapsPanel store={store} onClose={() => setGapsOpen(false)} />}
       {snapshotDay && (
         <div className="snapshot-banner" role="status">
           Oglądasz kopię drzewa z {dayLabel(snapshotDay)} (zapisaną o północy). Nie można jej zmienić ani usunąć.

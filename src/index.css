@@ -1391,3 +1391,47 @@ body {
   .map-status { bottom: 88px; font-size: 14px; }
   .map-zoom { top: 8px; right: 8px; }
 }
+
+/* ---------- "Do uzupełnienia" (gaps panel) ---------- */
+.gaps-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 15px var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.gaps-button:hover { border-color: var(--ink); }
+.gaps-button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.gaps-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--thread);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.person-panel.gaps-panel { z-index: 60; }
+.gaps-panel .gaps-intro { color: var(--muted); font-size: 15px; margin: 4px 0 12px; }
+.gaps-panel .gaps-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.gaps-panel .gaps-filter button { font-size: 14px; padding: 4px 10px; }
+.gaps-panel .gaps-filter button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.gaps-panel .gaps-list { list-style: none; margin: 0; padding: 0; }
+.gaps-panel .gaps-list li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.gaps-panel .gaps-list p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+.gaps-panel .gaps-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gaps-panel .gaps-kind { color: var(--muted); font-size: 13px; margin-right: auto; }
+.gaps-panel .gaps-actions button.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.gaps-panel .gaps-msg { background: #e6efe0; border-radius: 6px; padding: 6px 10px; font-size: 14px; }
+.gaps-panel .gaps-msg.err { background: #f6e1e1; color: var(--thread); }
+.gaps-panel .gaps-undated { margin-top: 14px; font-size: 15px; }
+.gaps-panel .gaps-undated summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
+.gaps-panel .gaps-undated p { color: var(--muted); margin: 4px 0 8px; font-size: 14px; }
+.gaps-panel .gaps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gaps-panel .gaps-chips button { font-size: 13px; padding: 3px 8px; }
