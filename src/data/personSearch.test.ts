@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { familySurname, searchRelatives } from './personSearch';
+import { familySurname, quickPerson, searchRelatives } from './personSearch';
 import type { Person } from './treeOps';
 
 const r = (id: string) => ({ id, type: 'blood' }) as unknown as Person['parents'][number];
@@ -42,5 +42,29 @@ describe('searchRelatives', () => {
     expect(hits[hits.length - 1].blocked).toBe('To dziecko ma już dwoje rodziców.');
     // With nothing typed, only people who can be linked are offered.
     expect(searchRelatives(tree(), 'helena', 'child', '').some(h => h.person.id === 'henryk')).toBe(false);
+  });
+});
+
+describe('quickPerson', () => {
+  it('adds the family surname to a bare first name and guesses the gender', () => {
+    expect(quickPerson('Marian', 'Wiewióra', 'child', { gender: 'female' } as Person)).toEqual({
+      label: 'Marian Wiewióra', firstName: 'Marian', lastName: 'Wiewióra', gender: 'male',
+    });
+    expect(quickPerson('Zofia', 'Wiewióra', 'child', { gender: 'female' } as Person)!.gender).toBe('female');
+    expect(quickPerson('Kuba', '', 'child', { gender: 'male' } as Person)!.gender).toBe('male');
+  });
+
+  it('takes the last typed word as the surname', () => {
+    expect(quickPerson('Anna Maria Nowak', 'Wiewióra', 'child', { gender: 'male' } as Person)).toMatchObject({
+      firstName: 'Anna Maria', lastName: 'Nowak', label: 'Anna Maria Nowak', gender: 'female',
+    });
+  });
+
+  it('a spouse gets the other gender, whatever the name', () => {
+    expect(quickPerson('Jan', '', 'spouse', { gender: 'female' } as Person)!.gender).toBe('male');
+    expect(quickPerson('Kuba', '', 'spouse', { gender: 'male' } as Person)!.gender).toBe('female');
+    expect(quickPerson('  ', '', 'child', { gender: 'male' } as Person)).toBeNull();
+    // Typing only the family surname is a search; there is no new name to offer.
+    expect(quickPerson('wiewiora', 'Wiewióra', 'child', { gender: 'male' } as Person)).toBeNull();
   });
 });

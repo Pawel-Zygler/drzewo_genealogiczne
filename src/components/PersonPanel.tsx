@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MONTH_NAMES, dateParts, daysIn, formatDate, joinDate, parseDate } from '../data/dates';
 import { joinName, splitName, suggestSurname } from '../data/names';
-import { searchRelatives } from '../data/personSearch';
+import { quickPerson, relationWord, searchRelatives } from '../data/personSearch';
 import {
   addPerson,
   addRelation,
@@ -511,8 +511,16 @@ function AddRelationForm({
 
   const matches = useMemo(() => searchRelatives(nodes, person.id, kind, query), [nodes, person.id, kind, query]);
   const firstFree = matches.findIndex(m => !m.blocked);
+  // Nobody fits (or it is someone new): the last row adds the typed name as a new person at once.
+  const quick = picked ? null : quickPerson(query, last, kind, person);
+  const quickIdx = matches.length;
   // The highlighted row skips people who cannot be linked here.
-  const act = matches[active] && !matches[active].blocked ? active : firstFree;
+  const act =
+    active === quickIdx && quick ? quickIdx : matches[active] && !matches[active].blocked ? active : firstFree >= 0 ? firstFree : quick ? quickIdx : -1;
+  const quickAdd = () => {
+    if (!quick) return;
+    onSubmit({ fields: { ...quick, maidenName: undefined, role: undefined } as any }, coParentId || undefined);
+  };
 
   const pick = (n: Person) => {
     setPicked(n);
@@ -542,7 +550,7 @@ function AddRelationForm({
     );
   };
 
-  const showList = open && !picked && matches.length > 0;
+  const showList = open && !picked && (matches.length > 0 || !!quick);
 
   return (
     <form
@@ -578,10 +586,10 @@ function AddRelationForm({
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             onKeyDown={e => {
               if (!showList) return;
-              const free = matches.map((m, i) => (m.blocked ? -1 : i)).filter(i => i >= 0);
+              const free = [...matches.map((m, i) => (m.blocked ? -1 : i)).filter(i => i >= 0), ...(quick ? [quickIdx] : [])];
               if (e.key === 'ArrowDown') { e.preventDefault(); setActive(free.find(j => j > act) ?? act); }
               if (e.key === 'ArrowUp') { e.preventDefault(); setActive([...free].reverse().find(j => j < act) ?? act); }
-              if (e.key === 'Enter' && query.trim() && act >= 0) { e.preventDefault(); pick(matches[act].person); }
+              if (e.key === 'Enter' && query.trim() && act >= 0) { e.preventDefault(); if (act === quickIdx) quickAdd(); else pick(matches[act].person); }
               if (e.key === 'Escape') setOpen(false);
             }}
           />
@@ -606,6 +614,20 @@ function AddRelationForm({
                 {blocked ? <small className="combo-why">{blocked}</small> : null}
               </li>
             ))}
+            {quick && (
+              <li
+                id={`${listId}-${quickIdx}`}
+                role="option"
+                aria-selected={act === quickIdx}
+                className={['combo-new', act === quickIdx ? 'active' : ''].join(' ').trim()}
+                onMouseDown={e => e.preventDefault()}
+                onMouseEnter={() => setActive(quickIdx)}
+                onClick={quickAdd}
+              >
+                <Icon name="plus" /> Dodaj nową osobę: <strong>{quick.label}</strong>
+                <small className="combo-why">{relationWord(kind, quick.gender)} · szczegóły możesz uzupełnić później</small>
+              </li>
+            )}
           </ul>
         )}
       </div>
