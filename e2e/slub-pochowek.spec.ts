@@ -10,10 +10,10 @@ test('ślub, miejsce śmierci i pochówek: zapis, widok w panelu i u małżonka'
   await v.panel.getByRole('button', { name: 'Edytuj dane' }).click();
 
   // Death place and burial appear once the person is marked as deceased.
-  await expect(v.panel.getByLabel('Miejsce pochówku')).toHaveCount(0);
+  await expect(v.panel.getByLabel('Miejsce pochówku (cmentarz)')).toBeVisible();
   await setDate(v.panel, 'Śmierć', '1971-01-20');
   await v.panel.getByRole('textbox', { name: 'Miejsce śmierci', exact: true }).fill('Opacz');
-  await v.panel.getByLabel('Miejsce pochówku').fill('Cmentarz w Skolimowie');
+  await v.panel.getByLabel('Miejsce pochówku (cmentarz)').fill('Cmentarz w Skolimowie');
   await setDate(v.panel, 'Ślub z: Anna Kowalska', '1832-07-21');
   await v.panel.getByLabel('Miejsce ślubu z: Anna Kowalska').fill('Czernidła');
   await v.panel.getByRole('button', { name: 'Zapisz' }).click();

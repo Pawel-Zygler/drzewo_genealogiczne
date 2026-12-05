@@ -116,6 +116,11 @@ export class View {
     return this.panel.locator('div', { has: this.page.getByRole('heading', { name: PANEL_GROUP[kind], exact: true }) }).locator('.rel-list > li');
   }
 
+  /** Just the names in a panel group (without "+ data ślubu" and the wedding line). */
+  panelNames(kind: Kind) {
+    return this.panelList(kind).locator('.rel-name');
+  }
+
   /** Add a brand new relative from the panel (which must be open). */
   async addNewRelative(kind: Kind, label: string, opts: { gender?: Gender; coParent?: string; role?: string } = {}) {
     await this.panel.getByRole('button', { name: KIND_BUTTON[kind], exact: true }).click();
