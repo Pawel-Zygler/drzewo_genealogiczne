@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MONTH_NAMES, dateParts, daysIn, formatDate, joinDate, parseDate } from '../data/dates';
 import { joinName, splitName, suggestSurname } from '../data/names';
+import { searchRelatives } from '../data/personSearch';
 import {
   addPerson,
   addRelation,
@@ -474,8 +475,6 @@ function PlacesSummary({ person }: { person: Person }) {
   );
 }
 
-const norm = (t: string) => t.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
-
 /**
  * Add a relative with one name field: type to find someone already in the tree
  * and pick them, or keep typing to add a new person with that name.
@@ -510,21 +509,10 @@ function AddRelationForm({
   const byId = new Map(nodes.map(n => [n.id, n]));
   const listId = `rel-options-${kind}`;
 
-  const candidates = useMemo(
-    () =>
-      nodes
-        .filter(n => canLink(nodes, person.id, n.id, kind) === null)
-        .sort((a, b) => a.label.localeCompare(b.label, 'pl')),
-    [nodes, person.id, kind],
-  );
-  const matches = useMemo(() => {
-    const q = norm(query.trim());
-    if (!q) return candidates;
-    // Name matches first, then people found only by their description.
-    const byName = candidates.filter(n => norm(`${n.label} ${n.maidenName || ''}`).includes(q));
-    const byRole = candidates.filter(n => !byName.includes(n) && norm(n.role || '').includes(q));
-    return [...byName, ...byRole];
-  }, [candidates, query]);
+  const matches = useMemo(() => searchRelatives(nodes, person.id, kind, query), [nodes, person.id, kind, query]);
+  const firstFree = matches.findIndex(m => !m.blocked);
+  // The highlighted row skips people who cannot be linked here.
+  const act = matches[active] && !matches[active].blocked ? active : firstFree;
 
   const pick = (n: Person) => {
     setPicked(n);
@@ -575,7 +563,7 @@ function AddRelationForm({
             aria-expanded={showList}
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={showList ? `${listId}-${active}` : undefined}
+            aria-activedescendant={showList ? `${listId}-${act}` : undefined}
             value={query}
             autoFocus
             autoComplete="off"
@@ -590,27 +578,32 @@ function AddRelationForm({
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             onKeyDown={e => {
               if (!showList) return;
-              if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => Math.min(i + 1, matches.length - 1)); }
-              if (e.key === 'ArrowUp') { e.preventDefault(); setActive(i => Math.max(i - 1, 0)); }
-              if (e.key === 'Enter' && query.trim() && matches[active]) { e.preventDefault(); pick(matches[active]); }
+              const free = matches.map((m, i) => (m.blocked ? -1 : i)).filter(i => i >= 0);
+              if (e.key === 'ArrowDown') { e.preventDefault(); setActive(free.find(j => j > act) ?? act); }
+              if (e.key === 'ArrowUp') { e.preventDefault(); setActive([...free].reverse().find(j => j < act) ?? act); }
+              if (e.key === 'Enter' && query.trim() && act >= 0) { e.preventDefault(); pick(matches[act].person); }
               if (e.key === 'Escape') setOpen(false);
             }}
           />
         </label>
         {showList && (
           <ul className="combo-list" id={listId} role="listbox" aria-label="Osoby już w drzewie">
-            {matches.map((n, i) => (
+            {matches.map(({ person: n, surnameHint, blocked }, i) => (
               <li
                 key={n.id}
                 id={`${listId}-${i}`}
                 role="option"
-                aria-selected={i === active}
-                className={i === active ? 'active' : ''}
+                aria-selected={i === act}
+                aria-disabled={blocked ? true : undefined}
+                className={[i === act ? 'active' : '', blocked ? 'blocked' : ''].join(' ').trim()}
                 onMouseDown={e => e.preventDefault()}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => pick(n)}
+                onMouseEnter={() => !blocked && setActive(i)}
+                onClick={() => !blocked && pick(n)}
               >
-                {n.label}{n.maidenName ? ` z d. ${n.maidenName}` : ''}{n.role ? ` (${n.role})` : ''}
+                {n.label}
+                {surnameHint ? <span className="combo-surname"> {surnameHint}</span> : null}
+                {n.maidenName ? ` z d. ${n.maidenName}` : ''}{n.role ? ` (${n.role})` : ''}
+                {blocked ? <small className="combo-why">{blocked}</small> : null}
               </li>
             ))}
           </ul>

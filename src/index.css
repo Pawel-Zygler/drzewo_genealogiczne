@@ -1130,6 +1130,9 @@ body {
 }
 .combo-list li { padding: 7px 10px; border-radius: 4px; cursor: pointer; color: var(--ink, #0f172a); }
 .combo-list li.active { background: var(--linen, #f1f5f9); }
+.combo-list .combo-surname { color: var(--muted, #64748b); }
+.combo-list li.blocked { cursor: default; color: var(--muted, #64748b); }
+.combo-list .combo-why { display: block; font-size: 12px; font-style: italic; }
 .combo-note { margin: 0; font-size: 14px; color: var(--muted, #64748b); }
 .combo-note strong { color: var(--ink, #0f172a); }
 
