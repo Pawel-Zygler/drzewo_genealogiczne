@@ -1,0 +1,20 @@
+name: Jednorazowo - Paweł Wiewióra do drzewa
+
+on:
+  push:
+    branches: ['claude/project-thread-dg5yig']
+    paths: ['scripts/jednorazowe/**', '.github/workflows/jednorazowo-pawel.yml']
+
+jobs:
+  wgraj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node scripts/jednorazowe/uruchom.mjs
+        env:
+          WRITE: '1'
+          SKRYPT: pawel-wiewiora.js
+          SPRAWDZ: w_pawel_1786
